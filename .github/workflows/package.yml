@@ -28,6 +28,8 @@ jobs:
   ci:
     if: github.ref_type != 'tag'
     uses: xwtk/projection-tools/.github/workflows/package-ci.yml@release/ci-cd
+    with:
+      tools_ref: release/ci-cd
 
   auto-tag:
     needs: ci
@@ -50,6 +52,7 @@ jobs:
     with:
       tag: ${{ needs.auto-tag.outputs.tag || inputs.tag || github.ref_name }}
       draft: ${{ inputs.draft == true }}
+      tools_ref: release/ci-cd
     secrets:
       NEMESIS_KEYSTORE_B64: ${{ secrets.NEMESIS_KEYSTORE_B64 }}
       NEMESIS_KEY_ALIAS: ${{ secrets.NEMESIS_KEY_ALIAS }}
