@@ -1,0 +1,63 @@
+name: Package
+
+# CI, auto-tag and releases for this package, from xwtk/projection-tools (see its ci/README.md).
+#  - pull requests and pushes: build the zip (test-signed) and check it
+#  - a v<package-version> tag on a commit on main: release it
+#  - a push to main with a new package-version, when the repository variable NEMESIS_AUTO_TAG is "true":
+#    tag it and release it
+#  - Actions > Package > Run workflow: from a tag, or from main with the tag typed in, releases that tag
+on:
+  pull_request:
+  push:
+    branches: [main, "release/**"]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to release (v1.2.3); empty releases the tag it is run from, or runs CI only
+        required: false
+        type: string
+      draft:
+        description: Create the release as a draft
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    if: github.ref_type != 'tag'
+    uses: xwtk/projection-tools/.github/workflows/package-ci.yml@release/ci-cd
+    with:
+      tools_ref: release/ci-cd
+
+  auto-tag:
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.NEMESIS_AUTO_TAG == 'true'
+    permissions:
+      contents: write
+    uses: xwtk/projection-tools/.github/workflows/package-auto-tag.yml@release/ci-cd
+    with:
+      tools_ref: release/ci-cd
+
+  release:
+    needs: [ci, auto-tag]
+    if: >-
+      !cancelled() &&
+      (needs.ci.result == 'success' || needs.ci.result == 'skipped') && (
+        (github.ref_type == 'tag' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')) ||
+        needs.auto-tag.outputs.tag != '' ||
+        (github.event_name == 'workflow_dispatch' && inputs.tag != '')
+      )
+    permissions:
+      contents: write
+    uses: xwtk/projection-tools/.github/workflows/package-release.yml@release/ci-cd
+    with:
+      tag: ${{ needs.auto-tag.outputs.tag || inputs.tag || github.ref_name }}
+      draft: ${{ inputs.draft == true }}
+      tools_ref: release/ci-cd
+    secrets:
+      NEMESIS_KEYSTORE_B64: ${{ secrets.NEMESIS_KEYSTORE_B64 }}
+      NEMESIS_KEY_ALIAS: ${{ secrets.NEMESIS_KEY_ALIAS }}
+      NEMESIS_KEY_PASS: ${{ secrets.NEMESIS_KEY_PASS }}
