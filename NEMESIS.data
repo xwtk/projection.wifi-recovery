@@ -2,11 +2,12 @@
 version=1.3
 id=projection.wifi-recovery
 name=Phone Projection after Wi-Fi Use
+favicon=files/icon.png
 type=application
-package-version=1.0.0
+package-version=1.0.1
 short-desc="The projection hotspot comes back when Wi-Fi is turned off."
 detailed-desc="Joining a Wi-Fi network turns off the hotspot wireless CarPlay and Android Auto use, until the next start. With this, the hotspot comes back once Wi-Fi is off, and the phone that was projecting connects again."
-changelog="First version."
+changelog="Package icon"
 os=any
 models=any
 depends=usb-handler@>=1.17.2,projection.carplay-aa@>=1.0.0
