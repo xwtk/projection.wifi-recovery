@@ -1,66 +1,96 @@
-N Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp$1; com/daudio/app/phoneprojection/wireless/service/NemWifiAp$1.smali 58
-.class Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp$1;
-.super Ljava/lang/Object;
+N Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp$Windows; com/daudio/app/phoneprojection/wireless/service/NemWifiAp$Windows.smali 76
+.class final Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp$Windows;
+.super Landroid/view/ExtendedWindowManager$WindowVisibilityListener;
 .source "NemWifiAp.java"
-
-# interfaces
-.implements Ljava/lang/Runnable;
 
 
 # annotations
-.annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->onReceive(Landroid/content/Context;Landroid/content/Intent;)V
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
-    accessFlags = 0x0
-    name = null
+    accessFlags = 0x18
+    name = "Windows"
 .end annotation
 
 
-# instance fields
-.field final synthetic this$0:Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;
-
-.field final synthetic val$ctx:Landroid/content/Context;
-
-
 # direct methods
-.method constructor <init>(Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;Landroid/content/Context;)V
-    .registers 3
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "()V"
-        }
-    .end annotation
+.method constructor <init>()V
+    .registers 1
 
-    .line 105
-    iput-object p1, p0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp$1;->this$0:Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;
-
-    iput-object p2, p0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp$1;->val$ctx:Landroid/content/Context;
-
-    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+    .line 393
+    invoke-direct {p0}, Landroid/view/ExtendedWindowManager$WindowVisibilityListener;-><init>()V
 
     return-void
 .end method
 
 
 # virtual methods
-.method public run()V
-    .registers 2
+.method public notifyWindowVisibility(Landroid/content/ComponentName;Z)V
+    .registers 6
 
-    .line 107
-    iget-object v0, p0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp$1;->val$ctx:Landroid/content/Context;
+    .line 396
+    sget-object v0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->self:Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;
 
-    invoke-static {v0}, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->restore(Landroid/content/Context;)V
+    if-eqz v0, :cond_22
 
+    if-eqz p1, :cond_22
+
+    .line 397
+    const-string v1, "com.hkmc.wifisettings"
+
+    invoke-virtual {p1}, Landroid/content/ComponentName;->getPackageName()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_13
+
+    goto :goto_22
+
+    .line 398
+    :cond_13
+    iget-object v0, v0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->handler:Landroid/os/Handler;
+
+    const/4 v1, 0x0
+
+    invoke-virtual {p1}, Landroid/content/ComponentName;->getClassName()Ljava/lang/String;
+
+    move-result-object p1
+
+    const/4 v2, 0x1
+
+    invoke-virtual {v0, v2, p2, v1, p1}, Landroid/os/Handler;->obtainMessage(IIILjava/lang/Object;)Landroid/os/Message;
+
+    move-result-object p1
+
+    invoke-virtual {p1}, Landroid/os/Message;->sendToTarget()V
+
+    :cond_22
+    :goto_22
     return-void
 .end method
 
-
-N Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; com/daudio/app/phoneprojection/wireless/service/NemWifiAp.smali 907
+N Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; com/daudio/app/phoneprojection/wireless/service/NemWifiAp.smali 1973
 .class public final Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;
 .super Landroid/content/BroadcastReceiver;
 .source "NemWifiAp.java"
+
+# interfaces
+.implements Ljava/lang/Runnable;
+.implements Landroid/os/Handler$Callback;
+
+
+# annotations
+.annotation system Ldalvik/annotation/MemberClasses;
+    value = {
+        Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp$Windows;
+    }
+.end annotation
 
 
 # static fields
@@ -72,9 +102,17 @@ N Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; com/daudio/app/pho
 
 .field static final AP_ENABLED:I = 0xd
 
+.field static final AP_ENABLING:I = 0xc
+
+.field static final AP_FAILED:I = 0xe
+
 .field static final AP_MODE_CONNECTIVITY:I = 0x2
 
+.field static final BOOT_MS:J = 0x2bf20L
+
 .field static final CLIENT_DISABLED:I = 0x1
+
+.field static final CLIENT_DISABLING:I = 0x0
 
 .field static final CLIENT_ENABLED:I = 0x3
 
@@ -82,188 +120,443 @@ N Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; com/daudio/app/pho
 
 .field static final DELAY_MS:J = 0x5dcL
 
-.field static final DISPLACED_WINDOW_MS:J = 0x7530L
+.field static final HANDOFF:I = 0x1
+
+.field static final HANDOFF_MS:J = 0x7d0L
+
+.field static final HANDOFF_TRIES:I = 0x3
+
+.field static final POLL_MS:J = 0x7d0L
+
+.field static final RESTORE:I = 0x0
+
+.field static final SETTINGS:I = 0x2
 
 .field static final TAG:Ljava/lang/String; = "NemWifiAp"
 
+.field static final WIFI_ON:Ljava/lang/String; = "wifi_on"
+
+.field static final WIFI_SETTINGS:Ljava/lang/String; = "com.hkmc.wifisettings"
+
+.field static final WINDOW:I = 0x1
+
+.field static final WIRELESS:[Ljava/lang/String;
+
+.field static final WLAN:Ljava/lang/String; = "wlan0"
+
+.field private static app:Landroid/content/Context;
+
 .field private static armed:Z
 
-.field private static displaced:Z
+.field private static bootClient:Z
 
-.field private static phone:Ljava/lang/String;
+.field private static clientNext:Z
 
-.field private static projectionDownAt:J
+.field private static clientOn:Z
+
+.field private static handoff:Z
 
 .field private static projectionUp:Z
 
+.field static self:Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;
+
 .field private static service:Landroid/content/Context;
+
+.field private static final shown:Ljava/util/Set;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Ljava/util/Set<",
+            "Ljava/lang/String;",
+            ">;"
+        }
+    .end annotation
+.end field
+
+.field private static waitSettings:Z
+
+.field private static windows:Z
+
+
+# instance fields
+.field private ctx:Landroid/content/Context;
+
+.field final handler:Landroid/os/Handler;
+
+.field private next:I
+
+.field private tries:I
 
 
 # direct methods
-.method public constructor <init>()V
-    .registers 1
+.method static constructor <clinit>()V
+    .registers 3
 
-    .line 32
+    const/4 v0, 0x2
+
+    .line 70
+    new-array v0, v0, [Ljava/lang/String;
+
+    const-string v1, "com.hkmc.software.connectivity.carplay_wireless"
+
+    const/4 v2, 0x0
+
+    aput-object v1, v0, v2
+
+    const-string v1, "com.hkmc.software.connectivity.androidauto_wireless"
+
+    const/4 v2, 0x1
+
+    aput-object v1, v0, v2
+
+    sput-object v0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->WIRELESS:[Ljava/lang/String;
+
+    .line 116
+    new-instance v0, Ljava/util/HashSet;
+
+    invoke-direct {v0}, Ljava/util/HashSet;-><init>()V
+
+    sput-object v0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->shown:Ljava/util/Set;
+
+    return-void
+.end method
+
+.method public constructor <init>()V
+    .registers 3
+
+    .line 62
     invoke-direct {p0}, Landroid/content/BroadcastReceiver;-><init>()V
+
+    .line 118
+    new-instance v0, Landroid/os/Handler;
+
+    invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
+
+    move-result-object v1
+
+    invoke-direct {v0, v1, p0}, Landroid/os/Handler;-><init>(Landroid/os/Looper;Landroid/os/Handler$Callback;)V
+
+    iput-object v0, p0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->handler:Landroid/os/Handler;
 
     return-void
 .end method
 
 .method public static arm(Landroid/content/Context;)V
-    .registers 5
+    .registers 9
 
     const-string v0, "armed (projection access point "
 
-    .line 56
-    const-class v1, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;
+    const-string v1, "no window visibility: "
 
-    monitor-enter v1
+    .line 127
+    const-class v2, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;
 
-    .line 57
-    :try_start_5
-    sget-boolean v2, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->armed:Z
+    monitor-enter v2
 
-    if-nez v2, :cond_8f
+    .line 128
+    :try_start_7
+    sget-boolean v3, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->armed:Z
 
-    if-nez p0, :cond_d
+    if-nez v3, :cond_113
 
-    goto/16 :goto_8f
+    if-nez p0, :cond_f
 
-    :cond_d
-    const/4 v2, 0x1
+    goto/16 :goto_113
 
-    .line 58
-    sput-boolean v2, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->armed:Z
+    :cond_f
+    const/4 v3, 0x1
 
-    .line 59
-    monitor-exit v1
-    :try_end_11
-    .catchall {:try_start_5 .. :try_end_11} :catchall_91
+    .line 129
+    sput-boolean v3, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->armed:Z
 
-    .line 60
+    .line 130
+    monitor-exit v2
+    :try_end_13
+    .catchall {:try_start_7 .. :try_end_13} :catchall_115
+
+    .line 131
     invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
-    move-result-object v1
+    move-result-object v2
 
-    invoke-virtual {v1}, Ljava/lang/Class;->getName()Ljava/lang/String;
+    invoke-virtual {v2}, Ljava/lang/Class;->getName()Ljava/lang/String;
 
-    move-result-object v1
+    move-result-object v2
 
-    const-string v3, ".WirelessPhoneProjectionService"
+    const-string v4, ".WirelessPhoneProjectionService"
 
-    invoke-virtual {v1, v3}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
+    invoke-virtual {v2, v4}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
 
-    move-result v1
+    move-result v2
 
-    if-eqz v1, :cond_23
+    if-eqz v2, :cond_25
 
     sput-object p0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->service:Landroid/content/Context;
 
-    .line 62
-    :cond_23
-    :try_start_23
+    .line 133
+    :cond_25
+    :try_start_25
     invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
 
-    move-result-object v1
+    move-result-object v2
 
-    if-eqz v1, :cond_2d
+    if-eqz v2, :cond_2f
 
     invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
 
     move-result-object p0
 
-    .line 63
-    :cond_2d
-    const-string v1, "wifi"
+    :cond_2f
+    sput-object p0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->app:Landroid/content/Context;
 
-    invoke-virtual {p0, v1}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+    .line 134
+    const-string v2, "wifi"
 
-    move-result-object v1
+    invoke-virtual {p0, v2}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
 
-    check-cast v1, Landroid/net/wifi/WifiManager;
+    move-result-object p0
 
-    .line 64
-    invoke-virtual {v1}, Landroid/net/wifi/WifiManager;->isWifiApEnabled()Z
+    check-cast p0, Landroid/net/wifi/WifiManager;
 
-    move-result v3
+    .line 135
+    invoke-virtual {p0}, Landroid/net/wifi/WifiManager;->isWifiApEnabled()Z
 
-    if-eqz v3, :cond_43
+    move-result v2
 
-    invoke-virtual {v1}, Landroid/net/wifi/WifiManager;->getWifiApMode()I
+    const/4 v4, 0x2
 
-    move-result v1
+    const/4 v5, 0x0
 
-    const/4 v3, 0x2
+    if-eqz v2, :cond_49
 
-    if-ne v1, v3, :cond_43
+    invoke-virtual {p0}, Landroid/net/wifi/WifiManager;->getWifiApMode()I
 
-    goto :goto_44
+    move-result v2
 
-    :cond_43
+    if-ne v2, v4, :cond_49
+
+    const/4 v2, 0x1
+
+    goto :goto_4a
+
+    :cond_49
     const/4 v2, 0x0
 
-    :goto_44
+    :goto_4a
     sput-boolean v2, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->projectionUp:Z
 
-    .line 65
-    new-instance v1, Landroid/content/IntentFilter;
+    .line 136
+    invoke-virtual {p0}, Landroid/net/wifi/WifiManager;->getWifiState()I
+
+    move-result p0
+
+    if-eqz p0, :cond_5a
+
+    if-eq p0, v4, :cond_5a
+
+    const/4 v2, 0x3
+
+    if-ne p0, v2, :cond_58
+
+    goto :goto_5a
+
+    :cond_58
+    const/4 p0, 0x0
+
+    goto :goto_5b
+
+    :cond_5a
+    :goto_5a
+    const/4 p0, 0x1
+
+    .line 137
+    :goto_5b
+    sput-boolean p0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->clientOn:Z
+
+    .line 138
+    new-instance p0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;
+
+    invoke-direct {p0}, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;-><init>()V
+
+    sput-object p0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->self:Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;
+
+    .line 139
+    new-instance p0, Landroid/content/IntentFilter;
 
     const-string v2, "android.net.wifi.WIFI_STATE_CHANGED"
 
-    invoke-direct {v1, v2}, Landroid/content/IntentFilter;-><init>(Ljava/lang/String;)V
+    invoke-direct {p0, v2}, Landroid/content/IntentFilter;-><init>(Ljava/lang/String;)V
 
-    .line 66
+    .line 140
     const-string v2, "android.net.wifi.WIFI_AP_STATE_CHANGED"
 
-    invoke-virtual {v1, v2}, Landroid/content/IntentFilter;->addAction(Ljava/lang/String;)V
+    invoke-virtual {p0, v2}, Landroid/content/IntentFilter;->addAction(Ljava/lang/String;)V
 
-    .line 67
-    new-instance v2, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;
+    .line 141
+    sget-object v2, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->app:Landroid/content/Context;
 
-    invoke-direct {v2}, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;-><init>()V
+    sget-object v4, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->self:Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;
 
-    invoke-virtual {p0, v2, v1}, Landroid/content/Context;->registerReceiver(Landroid/content/BroadcastReceiver;Landroid/content/IntentFilter;)Landroid/content/Intent;
+    invoke-virtual {v2, v4, p0}, Landroid/content/Context;->registerReceiver(Landroid/content/BroadcastReceiver;Landroid/content/IntentFilter;)Landroid/content/Intent;
+    :try_end_77
+    .catchall {:try_start_25 .. :try_end_77} :catchall_fa
 
-    .line 68
+    .line 143
+    :try_start_77
+    new-instance p0, Landroid/view/ExtendedWindowManager;
+
+    sget-object v2, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->app:Landroid/content/Context;
+
+    invoke-direct {p0, v2}, Landroid/view/ExtendedWindowManager;-><init>(Landroid/content/Context;)V
+
+    new-instance v2, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp$Windows;
+
+    invoke-direct {v2}, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp$Windows;-><init>()V
+
+    invoke-virtual {p0, v2}, Landroid/view/ExtendedWindowManager;->registerWindowVisibilityListener(Landroid/view/ExtendedWindowManager$WindowVisibilityListener;)V
+
+    .line 144
+    sput-boolean v3, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->windows:Z
+    :try_end_88
+    .catchall {:try_start_77 .. :try_end_88} :catchall_89
+
+    goto :goto_9f
+
+    :catchall_89
+    move-exception p0
+
+    .line 146
+    :try_start_8a
+    const-string v2, "NemWifiAp"
+
+    invoke-static {p0}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
+
+    move-result-object p0
+
+    new-instance v4, Ljava/lang/StringBuilder;
+
+    invoke-direct {v4, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v4, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    invoke-static {v2, p0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+
+    .line 148
+    :goto_9f
+    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
+
+    move-result-wide v1
+
+    const-wide/32 v6, 0x2bf20
+
+    cmp-long p0, v1, v6
+
+    if-gez p0, :cond_b3
+
+    sget-object p0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->app:Landroid/content/Context;
+
+    invoke-static {p0}, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->wifiWanted(Landroid/content/Context;)Z
+
+    move-result p0
+
+    if-eqz p0, :cond_b3
+
+    goto :goto_b4
+
+    :cond_b3
+    const/4 v3, 0x0
+
+    :goto_b4
+    sput-boolean v3, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->bootClient:Z
+
+    .line 149
     const-string p0, "NemWifiAp"
 
-    new-instance v1, Ljava/lang/StringBuilder;
+    sget-boolean v1, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->projectionUp:Z
 
-    invoke-direct {v1, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    if-eqz v1, :cond_bf
 
-    sget-boolean v0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->projectionUp:Z
+    const-string v1, "up"
 
-    if-eqz v0, :cond_68
+    goto :goto_c1
 
-    const-string v0, "up"
+    :cond_bf
+    const-string v1, "down"
 
-    goto :goto_6a
+    .line 150
+    :goto_c1
+    sget-boolean v2, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->clientOn:Z
 
-    :cond_68
-    const-string v0, "down"
+    if-eqz v2, :cond_c8
 
-    :goto_6a
-    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v2, "on"
+
+    goto :goto_ca
+
+    :cond_c8
+    const-string v2, "off"
+
+    :goto_ca
+    if-eqz v3, :cond_cf
+
+    const-string v3, ", on before the restart"
+
+    goto :goto_d1
+
+    :cond_cf
+    const-string v3, ""
+
+    :goto_d1
+    new-instance v4, Ljava/lang/StringBuilder;
+
+    invoke-direct {v4, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v4, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v0, ", client Wi-Fi "
+
+    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v4, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v4, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     const-string v0, ")"
 
-    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v0
 
+    .line 149
     invoke-static {p0, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
-    :try_end_79
-    .catchall {:try_start_23 .. :try_end_79} :catchall_7a
 
-    return-void
+    .line 151
+    sget-boolean p0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->bootClient:Z
 
-    :catchall_7a
+    if-eqz p0, :cond_112
+
+    sget-object p0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->app:Landroid/content/Context;
+
+    invoke-static {p0}, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->toClient(Landroid/content/Context;)V
+    :try_end_f9
+    .catchall {:try_start_8a .. :try_end_f9} :catchall_fa
+
+    goto :goto_112
+
+    :catchall_fa
     move-exception p0
 
-    .line 70
+    .line 153
     const-string v0, "NemWifiAp"
+
+    invoke-static {p0}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
+
+    move-result-object p0
 
     new-instance v1, Ljava/lang/StringBuilder;
 
@@ -271,7 +564,7 @@ N Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; com/daudio/app/pho
 
     invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
@@ -279,319 +572,94 @@ N Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; com/daudio/app/pho
 
     invoke-static {v0, p0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
 
+    :cond_112
+    :goto_112
     return-void
 
-    .line 57
-    :cond_8f
-    :goto_8f
-    :try_start_8f
-    monitor-exit v1
+    .line 128
+    :cond_113
+    :goto_113
+    :try_start_113
+    monitor-exit v2
 
     return-void
 
-    :catchall_91
+    :catchall_115
     move-exception p0
 
-    .line 59
-    monitor-exit v1
-    :try_end_93
-    .catchall {:try_start_8f .. :try_end_93} :catchall_91
+    .line 130
+    monitor-exit v2
+    :try_end_117
+    .catchall {:try_start_113 .. :try_end_117} :catchall_115
 
     throw p0
 .end method
 
-.method static projectingPhone()Ljava/lang/String;
-    .registers 7
+.method static hasAddress(Ljava/lang/String;)Z
+    .registers 4
 
     const/4 v0, 0x0
 
-    .line 134
+    .line 343
     :try_start_1
-    sget-object v1, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->service:Landroid/content/Context;
-
-    if-nez v1, :cond_6
-
-    return-object v0
-
-    .line 135
-    :cond_6
-    invoke-virtual {v1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
-
-    move-result-object v1
-
-    invoke-virtual {v1}, Ljava/lang/Class;->getDeclaredFields()[Ljava/lang/reflect/Field;
-
-    move-result-object v1
-
-    array-length v2, v1
-
-    const/4 v3, 0x0
-
-    :goto_10
-    if-ge v3, v2, :cond_66
-
-    aget-object v4, v1, v3
-
-    .line 136
-    invoke-virtual {v4}, Ljava/lang/reflect/Field;->getType()Ljava/lang/Class;
-
-    move-result-object v5
-
-    invoke-virtual {v5}, Ljava/lang/Class;->getName()Ljava/lang/String;
-
-    move-result-object v5
-
-    const-string v6, ".WPPDeviceStatusInfo"
-
-    invoke-virtual {v5, v6}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
-
-    move-result v5
-
-    if-nez v5, :cond_27
-
-    add-int/lit8 v3, v3, 0x1
-
-    goto :goto_10
-
-    :cond_27
-    const/4 v1, 0x1
-
-    .line 137
-    invoke-virtual {v4, v1}, Ljava/lang/reflect/Field;->setAccessible(Z)V
-
-    .line 138
-    sget-object v2, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->service:Landroid/content/Context;
-
-    invoke-virtual {v4, v2}, Ljava/lang/reflect/Field;->get(Ljava/lang/Object;)Ljava/lang/Object;
-
-    move-result-object v2
-
-    if-nez v2, :cond_34
-
-    return-object v0
-
-    .line 140
-    :cond_34
-    invoke-virtual {v2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
-
-    move-result-object v3
-
-    const-string v4, "mBtAddress"
-
-    invoke-virtual {v3, v4}, Ljava/lang/Class;->getDeclaredField(Ljava/lang/String;)Ljava/lang/reflect/Field;
-
-    move-result-object v3
-
-    .line 141
-    invoke-virtual {v3, v1}, Ljava/lang/reflect/Field;->setAccessible(Z)V
-
-    .line 142
-    invoke-virtual {v3, v2}, Ljava/lang/reflect/Field;->get(Ljava/lang/Object;)Ljava/lang/Object;
-
-    move-result-object v1
-
-    check-cast v1, Ljava/lang/String;
-
-    if-eqz v1, :cond_51
-
-    .line 143
-    invoke-virtual {v1}, Ljava/lang/String;->length()I
-
-    move-result v2
-    :try_end_4d
-    .catchall {:try_start_1 .. :try_end_4d} :catchall_52
-
-    if-nez v2, :cond_50
-
-    goto :goto_51
-
-    :cond_50
-    return-object v1
-
-    :cond_51
-    :goto_51
-    return-object v0
-
-    :catchall_52
-    move-exception v1
-
-    .line 146
-    new-instance v2, Ljava/lang/StringBuilder;
-
-    const-string v3, "projection device: "
-
-    invoke-direct {v2, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
-
-    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v1
-
-    const-string v2, "NemWifiAp"
-
-    invoke-static {v2, v1}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
-
-    :cond_66
-    return-object v0
-.end method
-
-.method static reconnectWhenUp(Ljava/lang/String;)V
-    .registers 11
-
-    .line 154
-    const-string v0, "NemWifiAp"
-
-    .line 0
-    const-string v1, "phone "
-
-    .line 154
-    :try_start_4
-    sget-object v2, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->service:Landroid/content/Context;
-
-    invoke-virtual {v2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
-
-    move-result-object v2
-
-    const-string v3, "b"
-
-    const/4 v4, 0x3
-
-    new-array v5, v4, [Ljava/lang/Class;
-
-    const-class v6, Ljava/lang/String;
-
-    const/4 v7, 0x0
-
-    aput-object v6, v5, v7
-
-    sget-object v6, Ljava/lang/Boolean;->TYPE:Ljava/lang/Class;
-
-    const/4 v8, 0x1
-
-    aput-object v6, v5, v8
-
-    const/4 v9, 0x2
-
-    aput-object v6, v5, v9
-
-    invoke-virtual {v2, v3, v5}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
-
-    move-result-object v2
-
-    .line 155
-    sget-object v3, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->service:Landroid/content/Context;
-
-    invoke-static {v8}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
-
-    move-result-object v5
-
-    invoke-static {v7}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
-
-    move-result-object v6
-
-    new-array v4, v4, [Ljava/lang/Object;
-
-    aput-object p0, v4, v7
-
-    aput-object v5, v4, v8
-
-    aput-object v6, v4, v9
-
-    invoke-virtual {v2, v3, v4}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
-
-    .line 156
-    new-instance v2, Ljava/lang/StringBuilder;
-
-    invoke-direct {v2, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
-
-    invoke-virtual {v2, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    const-string p0, " connects again once the access point is up"
-
-    invoke-virtual {v2, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-static {p0}, Ljava/net/NetworkInterface;->getByName(Ljava/lang/String;)Ljava/net/NetworkInterface;
 
     move-result-object p0
 
-    invoke-static {v0, p0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
-    :try_end_49
-    .catchall {:try_start_4 .. :try_end_49} :catchall_4a
+    if-nez p0, :cond_8
 
-    return-void
+    return v0
 
-    :catchall_4a
+    .line 345
+    :cond_8
+    invoke-virtual {p0}, Ljava/net/NetworkInterface;->getInetAddresses()Ljava/util/Enumeration;
+
+    move-result-object p0
+
+    :cond_c
+    invoke-interface {p0}, Ljava/util/Enumeration;->hasMoreElements()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_3c
+
+    .line 346
+    invoke-interface {p0}, Ljava/util/Enumeration;->nextElement()Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Ljava/net/InetAddress;
+
+    .line 347
+    instance-of v2, v1, Ljava/net/Inet4Address;
+
+    if-eqz v2, :cond_c
+
+    invoke-virtual {v1}, Ljava/net/InetAddress;->isSiteLocalAddress()Z
+
+    move-result v1
+    :try_end_20
+    .catchall {:try_start_1 .. :try_end_20} :catchall_24
+
+    if-eqz v1, :cond_c
+
+    const/4 p0, 0x1
+
+    return p0
+
+    :catchall_24
     move-exception p0
 
-    .line 158
-    new-instance v1, Ljava/lang/StringBuilder;
-
-    const-string v2, "reconnect not set: "
-
-    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
-
-    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    .line 350
+    invoke-static {p0}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
 
     move-result-object p0
 
-    invoke-static {v0, p0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
-
-    return-void
-.end method
-
-.method static restore(Landroid/content/Context;)V
-    .registers 6
-
-    .line 114
-    const-string v0, "NemWifiAp"
-
-    .line 0
-    const-string v1, "client Wi-Fi off: projection access point started again: "
-
-    const-string v2, "client Wi-Fi off: an access point is already up (mode "
-
-    .line 114
-    :try_start_6
-    const-string v3, "wifi"
-
-    invoke-virtual {p0, v3}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
-
-    move-result-object p0
-
-    check-cast p0, Landroid/net/wifi/WifiManager;
-
-    const/4 v3, 0x0
-
-    .line 115
-    sput-boolean v3, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->displaced:Z
-
-    const-wide/16 v3, 0x0
-
-    .line 116
-    sput-wide v3, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->projectionDownAt:J
-
-    .line 117
-    invoke-virtual {p0}, Landroid/net/wifi/WifiManager;->isWifiApEnabled()Z
-
-    move-result v3
-
-    if-eqz v3, :cond_34
-
-    .line 118
     new-instance v1, Ljava/lang/StringBuilder;
 
+    const-string v2, "wlan0 address: "
+
     invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
-
-    invoke-virtual {p0}, Landroid/net/wifi/WifiManager;->getWifiApMode()I
-
-    move-result p0
-
-    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    const-string p0, ")"
 
     invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -599,37 +667,187 @@ N Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; com/daudio/app/pho
 
     move-result-object p0
 
+    const-string v1, "NemWifiAp"
+
+    invoke-static {v1, p0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+
+    :cond_3c
+    return v0
+.end method
+
+.method static phone()Landroid/bluetooth/BluetoothDevice;
+    .registers 6
+
+    .line 327
+    invoke-static {}, Landroid/bluetooth/BluetoothAdapter;->getDefaultAdapter()Landroid/bluetooth/BluetoothAdapter;
+
+    move-result-object v0
+
+    const/4 v1, 0x0
+
+    if-nez v0, :cond_8
+
+    return-object v1
+
+    .line 329
+    :cond_8
+    invoke-static {}, Lcom/daudio/app/phoneprojection/c/b;->gu()Lcom/daudio/app/phoneprojection/c/b;
+
+    move-result-object v2
+
+    if-nez v2, :cond_f
+
+    return-object v1
+
+    .line 332
+    :cond_f
+    invoke-virtual {v0}, Landroid/bluetooth/BluetoothAdapter;->getBondedDevices()Ljava/util/Set;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Ljava/util/Set;->iterator()Ljava/util/Iterator;
+
+    move-result-object v0
+
+    :cond_17
+    :goto_17
+    invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v3
+
+    if-eqz v3, :cond_38
+
+    invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v3
+
+    check-cast v3, Landroid/bluetooth/BluetoothDevice;
+
+    .line 333
+    invoke-virtual {v3}, Landroid/bluetooth/BluetoothDevice;->getAddress()Ljava/lang/String;
+
+    move-result-object v4
+
+    .line 334
+    invoke-virtual {v2, v4}, Lcom/daudio/app/phoneprojection/c/b;->r(Ljava/lang/String;)Z
+
+    move-result v5
+
+    if-eqz v5, :cond_2e
+
+    return-object v3
+
+    :cond_2e
+    if-nez v1, :cond_17
+
+    .line 335
+    invoke-virtual {v2, v4}, Lcom/daudio/app/phoneprojection/c/b;->k(Ljava/lang/String;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_17
+
+    move-object v1, v3
+
+    goto :goto_17
+
+    :cond_38
+    return-object v1
+.end method
+
+.method static restore(Landroid/content/Context;)V
+    .registers 11
+
+    .line 252
+    const-string v0, "NemWifiAp"
+
+    .line 0
+    const-string v1, "Wi-Fi off: projection access point started: "
+
+    const-string v2, "Wi-Fi off: an access point is already "
+
+    const-string v3, "client Wi-Fi is on again ("
+
+    const/4 v4, 0x0
+
+    .line 252
+    :try_start_9
+    const-string v5, "wifi"
+
+    invoke-virtual {p0, v5}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+
+    move-result-object v5
+
+    check-cast v5, Landroid/net/wifi/WifiManager;
+
+    .line 253
+    invoke-virtual {v5}, Landroid/net/wifi/WifiManager;->getWifiState()I
+
+    move-result v6
+
+    invoke-virtual {v5}, Landroid/net/wifi/WifiManager;->getWifiApState()I
+
+    move-result v7
+
+    const/4 v8, 0x1
+
+    if-ne v6, v8, :cond_7e
+
+    .line 254
+    invoke-static {p0}, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->wifiWanted(Landroid/content/Context;)Z
+
+    move-result v9
+
+    if-eqz v9, :cond_23
+
+    goto :goto_7e
+
+    :cond_23
+    const/16 v3, 0xc
+
+    const/16 v6, 0xd
+
+    if-eq v7, v3, :cond_56
+
+    if-ne v7, v6, :cond_2c
+
+    goto :goto_56
+
+    .line 263
+    :cond_2c
+    invoke-static {p0}, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->wireless(Landroid/content/Context;)Z
+
+    move-result p0
+
+    if-nez p0, :cond_38
+
+    .line 264
+    const-string p0, "Wi-Fi off: no wireless CarPlay or Android Auto here, the access point stays off"
+
     invoke-static {v0, p0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
     return-void
 
-    .line 121
-    :cond_34
-    sget-object v2, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->phone:Ljava/lang/String;
+    .line 267
+    :cond_38
+    sput-boolean v8, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->handoff:Z
 
-    const/4 v3, 0x0
+    .line 268
+    invoke-virtual {v5}, Landroid/net/wifi/WifiManager;->getWifiApConfiguration()Landroid/net/wifi/WifiConfiguration;
 
-    .line 122
-    sput-object v3, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->phone:Ljava/lang/String;
+    move-result-object p0
 
-    if-eqz v2, :cond_3e
-
-    .line 123
-    invoke-static {v2}, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->reconnectWhenUp(Ljava/lang/String;)V
-
-    .line 124
-    :cond_3e
-    invoke-virtual {p0}, Landroid/net/wifi/WifiManager;->getWifiApConfiguration()Landroid/net/wifi/WifiConfiguration;
-
-    move-result-object v2
-
-    const/4 v3, 0x1
-
-    invoke-virtual {p0, v2, v3}, Landroid/net/wifi/WifiManager;->setWifiApEnabledForConnectivity(Landroid/net/wifi/WifiConfiguration;Z)Z
+    invoke-virtual {v5, p0, v8}, Landroid/net/wifi/WifiManager;->setWifiApEnabledForConnectivity(Landroid/net/wifi/WifiConfiguration;Z)Z
 
     move-result p0
 
-    .line 125
+    if-nez p0, :cond_46
+
+    .line 269
+    sput-boolean v4, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->handoff:Z
+
+    .line 270
+    :cond_46
     new-instance v2, Ljava/lang/StringBuilder;
 
     invoke-direct {v2, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
@@ -641,22 +859,93 @@ N Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; com/daudio/app/pho
     move-result-object p0
 
     invoke-static {v0, p0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
-    :try_end_56
-    .catchall {:try_start_6 .. :try_end_56} :catchall_57
 
     return-void
 
-    :catchall_57
+    :cond_56
+    :goto_56
+    if-ne v7, v6, :cond_5b
+
+    .line 259
+    const-string p0, "up"
+
+    goto :goto_5d
+
+    :cond_5b
+    const-string p0, "starting"
+
+    .line 260
+    :goto_5d
+    invoke-virtual {v5}, Landroid/net/wifi/WifiManager;->getWifiApMode()I
+
+    move-result v1
+
+    new-instance v3, Ljava/lang/StringBuilder;
+
+    invoke-direct {v3, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v3, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string p0, " (mode "
+
+    invoke-virtual {v3, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    const-string p0, ")"
+
+    invoke-virtual {v3, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    .line 259
+    invoke-static {v0, p0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    return-void
+
+    .line 255
+    :cond_7e
+    :goto_7e
+    new-instance p0, Ljava/lang/StringBuilder;
+
+    invoke-direct {p0, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {p0, v6}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    const-string v1, "): the access point stays off"
+
+    invoke-virtual {p0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    invoke-static {v0, p0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+    :try_end_92
+    .catchall {:try_start_9 .. :try_end_92} :catchall_93
+
+    return-void
+
+    :catchall_93
     move-exception p0
 
-    .line 127
+    .line 272
+    sput-boolean v4, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->handoff:Z
+
+    .line 273
+    invoke-static {p0}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
+
+    move-result-object p0
+
     new-instance v1, Ljava/lang/StringBuilder;
 
     const-string v2, "restore failed: "
 
     invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
@@ -667,293 +956,1019 @@ N Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; com/daudio/app/pho
     return-void
 .end method
 
+.method static settingsInFront(Landroid/content/Context;)Z
+    .registers 4
 
-# virtual methods
-.method public onReceive(Landroid/content/Context;Landroid/content/Intent;)V
-    .registers 12
+    const/4 v0, 0x0
 
-    .line 76
+    .line 382
+    :try_start_1
+    const-string v1, "activity"
+
+    invoke-virtual {p0, v1}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+
+    move-result-object p0
+
+    check-cast p0, Landroid/app/ActivityManager;
+
+    const/4 v1, 0x1
+
+    .line 383
+    invoke-virtual {p0, v1}, Landroid/app/ActivityManager;->getRunningTasks(I)Ljava/util/List;
+
+    move-result-object p0
+
+    if-eqz p0, :cond_35
+
+    .line 384
+    invoke-interface {p0}, Ljava/util/List;->isEmpty()Z
+
+    move-result v2
+
+    if-nez v2, :cond_35
+
+    invoke-interface {p0, v0}, Ljava/util/List;->get(I)Ljava/lang/Object;
+
+    move-result-object v2
+
+    check-cast v2, Landroid/app/ActivityManager$RunningTaskInfo;
+
+    iget-object v2, v2, Landroid/app/ActivityManager$RunningTaskInfo;->topActivity:Landroid/content/ComponentName;
+
+    if-eqz v2, :cond_35
+
+    const-string v2, "com.hkmc.wifisettings"
+
+    .line 385
+    invoke-interface {p0, v0}, Ljava/util/List;->get(I)Ljava/lang/Object;
+
+    move-result-object p0
+
+    check-cast p0, Landroid/app/ActivityManager$RunningTaskInfo;
+
+    iget-object p0, p0, Landroid/app/ActivityManager$RunningTaskInfo;->topActivity:Landroid/content/ComponentName;
+
+    invoke-virtual {p0}, Landroid/content/ComponentName;->getPackageName()Ljava/lang/String;
+
+    move-result-object p0
+
+    invoke-virtual {v2, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p0
+    :try_end_32
+    .catchall {:try_start_1 .. :try_end_32} :catchall_36
+
+    if-eqz p0, :cond_35
+
+    return v1
+
+    :cond_35
+    return v0
+
+    :catchall_36
+    move-exception p0
+
+    .line 387
+    invoke-static {p0}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
+
+    move-result-object p0
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    const-string v2, "foreground: "
+
+    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    const-string v1, "NemWifiAp"
+
+    invoke-static {v1, p0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+
+    return v0
+.end method
+
+.method static settingsShown(Landroid/content/Context;)Z
+    .registers 2
+
+    .line 376
+    sget-object v0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->shown:Ljava/util/Set;
+
+    invoke-interface {v0}, Ljava/util/Set;->isEmpty()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_11
+
+    invoke-static {p0}, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->settingsInFront(Landroid/content/Context;)Z
+
+    move-result p0
+
+    if-eqz p0, :cond_f
+
+    goto :goto_11
+
+    :cond_f
+    const/4 p0, 0x0
+
+    return p0
+
+    :cond_11
+    :goto_11
+    const/4 p0, 0x1
+
+    return p0
+.end method
+
+.method static toClient(Landroid/content/Context;)V
+    .registers 8
+
+    .line 280
     const-string v0, "NemWifiAp"
 
     .line 0
-    const-string v1, " (phone "
+    const-string v1, "Wi-Fi was on before the restart: the access point makes way for it: "
 
-    const-string v2, "access point up ("
+    const-string v2, "Wi-Fi was on before the restart: client Wi-Fi on: "
 
-    const-string v3, "projection access point down"
+    const/4 v3, 0x0
 
-    .line 76
-    invoke-virtual {p0}, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->isInitialStickyBroadcast()Z
+    .line 280
+    :try_start_7
+    const-string v4, "wifi"
 
-    move-result v4
+    invoke-virtual {p0, v4}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
 
-    if-eqz v4, :cond_10
+    move-result-object p0
 
-    goto/16 :goto_df
+    check-cast p0, Landroid/net/wifi/WifiManager;
 
-    .line 77
-    :cond_10
-    const-string v4, "wifi_state"
-
-    const/4 v5, -0x1
-
-    invoke-virtual {p2, v4, v5}, Landroid/content/Intent;->getIntExtra(Ljava/lang/String;I)I
+    .line 281
+    invoke-virtual {p0}, Landroid/net/wifi/WifiManager;->getWifiState()I
 
     move-result v4
 
-    .line 79
-    :try_start_17
-    const-string v5, "android.net.wifi.WIFI_AP_STATE_CHANGED"
+    invoke-virtual {p0}, Landroid/net/wifi/WifiManager;->getWifiApState()I
 
-    invoke-virtual {p2}, Landroid/content/Intent;->getAction()Ljava/lang/String;
+    move-result v5
 
-    move-result-object p2
+    const/4 v6, 0x2
 
-    invoke-virtual {v5, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    if-eq v4, v6, :cond_5c
 
-    move-result p2
-    :try_end_21
-    .catchall {:try_start_17 .. :try_end_21} :catchall_e0
+    const/4 v6, 0x3
 
-    const/4 v5, 0x2
+    if-ne v4, v6, :cond_1e
+
+    goto :goto_5c
+
+    :cond_1e
+    const/16 v4, 0xa
 
     const/4 v6, 0x1
 
-    if-eqz p2, :cond_9e
+    if-ne v5, v4, :cond_26
 
-    const/16 p2, 0xd
+    .line 284
+    sput-boolean v6, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->clientNext:Z
 
-    .line 80
-    const-string v7, ")"
+    return-void
 
-    const/4 v8, 0x0
+    :cond_26
+    const/16 v4, 0xc
 
-    if-ne v4, p2, :cond_5c
+    if-eq v5, v4, :cond_43
 
-    .line 81
-    :try_start_2c
-    const-string p2, "wifi"
+    const/16 v4, 0xd
 
-    invoke-virtual {p1, p2}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+    if-ne v5, v4, :cond_2f
+
+    goto :goto_43
+
+    .line 290
+    :cond_2f
+    invoke-virtual {p0, v6}, Landroid/net/wifi/WifiManager;->setWifiEnabled(Z)Z
+
+    move-result p0
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    invoke-static {v0, p0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    return-void
+
+    .line 286
+    :cond_43
+    :goto_43
+    sput-boolean v6, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->clientNext:Z
+
+    .line 288
+    invoke-virtual {p0}, Landroid/net/wifi/WifiManager;->getWifiApConfiguration()Landroid/net/wifi/WifiConfiguration;
+
+    move-result-object v2
+
+    invoke-virtual {p0, v2, v3}, Landroid/net/wifi/WifiManager;->setWifiApEnabledForConnectivity(Landroid/net/wifi/WifiConfiguration;Z)Z
+
+    move-result p0
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v2, p0}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    .line 287
+    invoke-static {v0, p0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+    :try_end_5c
+    .catchall {:try_start_7 .. :try_end_5c} :catchall_5d
+
+    :cond_5c
+    :goto_5c
+    return-void
+
+    :catchall_5d
+    move-exception p0
+
+    .line 293
+    sput-boolean v3, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->clientNext:Z
+
+    .line 294
+    invoke-static {p0}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
+
+    move-result-object p0
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    const-string v2, "client Wi-Fi not back: "
+
+    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    invoke-static {v0, p0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+
+    return-void
+.end method
+
+.method static wifiWanted(Landroid/content/Context;)Z
+    .registers 4
+
+    const/4 v0, 0x0
+
+    .line 358
+    :try_start_1
+    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object p0
+
+    const-string v1, "wifi_on"
+
+    invoke-static {p0, v1, v0}, Landroid/provider/Settings$Global;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
+
+    move-result p0
+    :try_end_b
+    .catchall {:try_start_1 .. :try_end_b} :catchall_14
+
+    const/4 v1, 0x1
+
+    if-eq p0, v1, :cond_13
+
+    const/4 v2, 0x2
+
+    if-ne p0, v2, :cond_12
+
+    goto :goto_13
+
+    :cond_12
+    return v0
+
+    :cond_13
+    :goto_13
+    return v1
+
+    :catchall_14
+    return v0
+.end method
+
+.method static wireless(Landroid/content/Context;)Z
+    .registers 6
+
+    .line 367
+    invoke-virtual {p0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+
+    move-result-object p0
+
+    .line 368
+    sget-object v0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->WIRELESS:[Ljava/lang/String;
+
+    array-length v1, v0
+
+    const/4 v2, 0x0
+
+    const/4 v3, 0x0
+
+    :goto_9
+    if-ge v3, v1, :cond_18
+
+    aget-object v4, v0, v3
+
+    .line 369
+    invoke-virtual {p0, v4}, Landroid/content/pm/PackageManager;->hasSystemFeature(Ljava/lang/String;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_15
+
+    const/4 p0, 0x1
+
+    return p0
+
+    :cond_15
+    add-int/lit8 v3, v3, 0x1
+
+    goto :goto_9
+
+    :cond_18
+    return v2
+.end method
+
+
+# virtual methods
+.method public handleMessage(Landroid/os/Message;)Z
+    .registers 5
+
+    .line 215
+    iget v0, p1, Landroid/os/Message;->what:I
+
+    const/4 v1, 0x0
+
+    const/4 v2, 0x1
+
+    if-eq v0, v2, :cond_7
+
+    return v1
+
+    .line 216
+    :cond_7
+    iget v0, p1, Landroid/os/Message;->arg1:I
+
+    if-eqz v0, :cond_15
+
+    sget-object v0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->shown:Ljava/util/Set;
+
+    iget-object p1, p1, Landroid/os/Message;->obj:Ljava/lang/Object;
+
+    check-cast p1, Ljava/lang/String;
+
+    invoke-interface {v0, p1}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
+
+    goto :goto_1c
+
+    .line 217
+    :cond_15
+    sget-object v0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->shown:Ljava/util/Set;
+
+    iget-object p1, p1, Landroid/os/Message;->obj:Ljava/lang/Object;
+
+    invoke-interface {v0, p1}, Ljava/util/Set;->remove(Ljava/lang/Object;)Z
+
+    .line 218
+    :goto_1c
+    sget-object p1, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->shown:Ljava/util/Set;
+
+    invoke-interface {p1}, Ljava/util/Set;->isEmpty()Z
+
+    move-result p1
+
+    if-eqz p1, :cond_37
+
+    sget-boolean p1, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->waitSettings:Z
+
+    if-nez p1, :cond_29
+
+    goto :goto_37
+
+    .line 219
+    :cond_29
+    sput-boolean v1, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->waitSettings:Z
+
+    .line 220
+    const-string p1, "NemWifiAp"
+
+    const-string v0, "the Wi-Fi settings closed with Wi-Fi off: the access point comes back"
+
+    invoke-static {p1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    .line 221
+    sget-object p1, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->app:Landroid/content/Context;
+
+    invoke-virtual {p0, p1, v1}, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->later(Landroid/content/Context;I)V
+
+    :cond_37
+    :goto_37
+    return v2
+.end method
+
+.method handoff(Landroid/content/Context;)V
+    .registers 6
+
+    .line 301
+    const-string v0, "NemWifiAp"
+
+    .line 0
+    const-string v1, "phone "
+
+    .line 301
+    :try_start_4
+    const-string v2, "wifi"
+
+    invoke-virtual {p1, v2}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object p1
 
     check-cast p1, Landroid/net/wifi/WifiManager;
 
-    .line 82
+    .line 302
+    invoke-virtual {p1}, Landroid/net/wifi/WifiManager;->isWifiApEnabled()Z
+
+    move-result v2
+
+    if-eqz v2, :cond_79
+
     invoke-virtual {p1}, Landroid/net/wifi/WifiManager;->getWifiApMode()I
 
     move-result p1
 
-    if-ne p1, v5, :cond_3b
+    const/4 v2, 0x2
 
-    goto :goto_3c
+    if-eq p1, v2, :cond_1a
 
-    :cond_3b
-    const/4 v6, 0x0
+    goto :goto_79
 
-    :goto_3c
-    sput-boolean v6, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->projectionUp:Z
+    .line 303
+    :cond_1a
+    const-string p1, "wlan0"
 
-    .line 83
-    sput-boolean v8, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->displaced:Z
+    invoke-static {p1}, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->hasAddress(Ljava/lang/String;)Z
 
-    .line 84
-    new-instance p1, Ljava/lang/StringBuilder;
+    move-result p1
 
-    invoke-direct {p1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    if-nez p1, :cond_38
 
-    sget-boolean p2, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->projectionUp:Z
+    .line 304
+    iget p1, p0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->tries:I
 
-    if-eqz p2, :cond_4c
+    add-int/lit8 p1, p1, -0x1
 
-    const-string p2, "projection"
+    iput p1, p0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->tries:I
 
-    goto :goto_4e
+    if-lez p1, :cond_32
 
-    :cond_4c
-    const-string p2, "hotspot"
+    iget-object p1, p0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->handler:Landroid/os/Handler;
 
-    :goto_4e
-    invoke-virtual {p1, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-wide/16 v1, 0x7d0
 
-    invoke-virtual {p1, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p1, p0, v1, v2}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
 
-    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    return-void
 
-    move-result-object p1
+    .line 305
+    :cond_32
+    const-string p1, "wlan0 has no address: no phone asked to join the access point"
 
     invoke-static {v0, p1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
     return-void
 
-    :cond_5c
-    const/16 p1, 0xa
+    .line 308
+    :cond_38
+    sget-object p1, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->service:Landroid/content/Context;
 
-    if-eq v4, p1, :cond_64
+    if-nez p1, :cond_3d
 
-    const/16 p1, 0xb
+    goto :goto_79
 
-    if-ne v4, p1, :cond_df
+    .line 309
+    :cond_3d
+    invoke-static {}, Lcom/daudio/app/phoneprojection/d;->dV()Z
 
-    .line 85
-    :cond_64
-    sget-boolean p1, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->projectionUp:Z
+    move-result p1
 
-    if-eqz p1, :cond_df
+    if-eqz p1, :cond_49
 
-    .line 86
-    sput-boolean v8, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->projectionUp:Z
+    .line 310
+    const-string p1, "a projection is on already: no phone asked to join the access point"
 
-    .line 87
-    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
+    invoke-static {v0, p1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
-    move-result-wide p1
+    return-void
 
-    sput-wide p1, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->projectionDownAt:J
-
-    .line 88
-    invoke-static {}, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->projectingPhone()Ljava/lang/String;
+    .line 313
+    :cond_49
+    invoke-static {}, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->phone()Landroid/bluetooth/BluetoothDevice;
 
     move-result-object p1
 
-    sput-object p1, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->phone:Ljava/lang/String;
+    if-nez p1, :cond_55
 
-    .line 89
-    new-instance p1, Ljava/lang/StringBuilder;
+    .line 315
+    const-string p1, "no phone connected over Bluetooth: the next one to connect joins the access point"
 
-    invoke-direct {p1, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-static {v0, p1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
-    sget-object p2, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->phone:Ljava/lang/String;
+    return-void
 
-    if-eqz p2, :cond_91
+    .line 318
+    :cond_55
+    invoke-virtual {p1}, Landroid/bluetooth/BluetoothDevice;->getName()Ljava/lang/String;
 
-    new-instance p2, Ljava/lang/StringBuilder;
+    move-result-object v2
 
-    invoke-direct {p2, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    new-instance v3, Ljava/lang/StringBuilder;
 
-    sget-object v1, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->phone:Ljava/lang/String;
+    invoke-direct {v3, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    invoke-virtual {p2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v3, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {p2, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v1, " asked to join the access point"
 
-    invoke-virtual {p2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    .line 319
+    sget-object v1, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->service:Landroid/content/Context;
+
+    check-cast v1, Lcom/daudio/app/phoneprojection/wireless/service/WirelessPhoneProjectionService;
+
+    invoke-virtual {p1}, Landroid/bluetooth/BluetoothDevice;->getAddress()Ljava/lang/String;
+
+    move-result-object p1
+
+    const/4 v2, 0x0
+
+    invoke-virtual {v1, p1, v2}, Lcom/daudio/app/phoneprojection/wireless/service/WirelessPhoneProjectionService;->f(Ljava/lang/String;Ljava/lang/String;)V
+    :try_end_79
+    .catchall {:try_start_4 .. :try_end_79} :catchall_7a
+
+    :cond_79
+    :goto_79
+    return-void
+
+    :catchall_7a
+    move-exception p1
+
+    .line 321
+    invoke-static {p1}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
+
+    move-result-object p1
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    const-string v2, "phone not asked: "
+
+    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p1
+
+    invoke-static {v0, p1}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+
+    return-void
+.end method
+
+.method later(Landroid/content/Context;I)V
+    .registers 6
+
+    .line 226
+    iput-object p1, p0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->ctx:Landroid/content/Context;
+
+    .line 227
+    iput p2, p0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->next:I
+
+    const/4 p1, 0x3
+
+    .line 228
+    iput p1, p0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->tries:I
+
+    .line 229
+    iget-object p1, p0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->handler:Landroid/os/Handler;
+
+    invoke-virtual {p1, p0}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
+
+    .line 230
+    iget-object p1, p0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->handler:Landroid/os/Handler;
+
+    const/4 v0, 0x1
+
+    const-wide/16 v1, 0x7d0
+
+    if-ne p2, v0, :cond_14
+
+    goto :goto_1a
+
+    :cond_14
+    const/4 v0, 0x2
+
+    if-ne p2, v0, :cond_18
+
+    goto :goto_1a
+
+    :cond_18
+    const-wide/16 v1, 0x5dc
+
+    :goto_1a
+    invoke-virtual {p1, p0, v1, v2}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
+
+    return-void
+.end method
+
+.method public onReceive(Landroid/content/Context;Landroid/content/Intent;)V
+    .registers 11
+
+    .line 159
+    const-string v0, "NemWifiAp"
+
+    .line 0
+    const-string v1, "Wi-Fi was on before the restart: client Wi-Fi on: "
+
+    const-string v2, "access point up ("
+
+    .line 159
+    invoke-virtual {p0}, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->isInitialStickyBroadcast()Z
+
+    move-result v3
+
+    if-eqz v3, :cond_e
+
+    goto/16 :goto_106
+
+    .line 160
+    :cond_e
+    const-string v3, "wifi_state"
+
+    const/4 v4, -0x1
+
+    invoke-virtual {p2, v3, v4}, Landroid/content/Intent;->getIntExtra(Ljava/lang/String;I)I
+
+    move-result v3
+
+    .line 163
+    :try_start_15
+    const-string v4, "android.net.wifi.WIFI_AP_STATE_CHANGED"
+
+    invoke-virtual {p2}, Landroid/content/Intent;->getAction()Ljava/lang/String;
 
     move-result-object p2
 
-    goto :goto_93
+    invoke-virtual {v4, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    :cond_91
-    const-string p2, ""
+    move-result p2
+    :try_end_1f
+    .catchall {:try_start_15 .. :try_end_1f} :catchall_10c
 
-    :goto_93
-    invoke-virtual {p1, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const/4 v4, 0x2
 
-    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    const/4 v5, 0x1
 
-    move-result-object p1
+    const/4 v6, 0x0
 
-    invoke-static {v0, p1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+    if-eqz p2, :cond_f1
 
-    return-void
+    const/16 p2, 0xd
 
-    :cond_9e
-    if-eq v4, v5, :cond_bf
+    .line 164
+    const-string v7, "wifi"
 
-    const/4 p2, 0x3
+    if-ne v3, p2, :cond_86
 
-    if-ne v4, p2, :cond_a4
+    .line 165
+    :try_start_2a
+    invoke-virtual {p1, v7}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
 
-    goto :goto_bf
+    move-result-object p2
 
-    :cond_a4
-    if-ne v4, v6, :cond_df
+    check-cast p2, Landroid/net/wifi/WifiManager;
 
-    .line 100
-    sget-boolean p2, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->displaced:Z
-    :try_end_a8
-    .catchall {:try_start_2c .. :try_end_a8} :catchall_e0
+    .line 166
+    invoke-virtual {p2}, Landroid/net/wifi/WifiManager;->getWifiApMode()I
 
-    if-nez p2, :cond_ab
+    move-result p2
 
-    goto :goto_df
+    if-ne p2, v4, :cond_38
 
-    .line 105
-    :cond_ab
-    new-instance p2, Landroid/os/Handler;
+    const/4 p2, 0x1
 
-    invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
+    goto :goto_39
 
-    move-result-object v0
+    :cond_38
+    const/4 p2, 0x0
 
-    invoke-direct {p2, v0}, Landroid/os/Handler;-><init>(Landroid/os/Looper;)V
+    :goto_39
+    sput-boolean p2, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->projectionUp:Z
 
-    new-instance v0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp$1;
+    .line 167
+    sput-boolean v6, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->waitSettings:Z
 
-    invoke-direct {v0, p0, p1}, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp$1;-><init>(Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;Landroid/content/Context;)V
+    if-eqz p2, :cond_42
 
-    const-wide/16 v1, 0x5dc
+    .line 168
+    const-string p2, "projection"
 
-    invoke-virtual {p2, v0, v1, v2}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
+    goto :goto_44
 
-    return-void
+    :cond_42
+    const-string p2, "hotspot"
 
-    .line 94
-    :cond_bf
-    :goto_bf
-    :try_start_bf
-    sget-boolean p1, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->displaced:Z
+    :goto_44
+    new-instance v1, Ljava/lang/StringBuilder;
 
-    if-nez p1, :cond_df
+    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    sget-wide p1, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->projectionDownAt:J
+    invoke-virtual {v1, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    const-wide/16 v1, 0x0
+    const-string p2, ")"
 
-    cmp-long v3, p1, v1
+    invoke-virtual {v1, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    if-eqz v3, :cond_df
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p2
+
+    invoke-static {v0, p2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    .line 169
+    sget-boolean p2, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->projectionUp:Z
+
+    if-eqz p2, :cond_75
+
+    sget-boolean p2, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->bootClient:Z
+
+    if-eqz p2, :cond_75
 
     invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
 
-    move-result-wide p1
+    move-result-wide v1
 
-    sget-wide v1, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->projectionDownAt:J
+    const-wide/32 v3, 0x2bf20
 
-    sub-long/2addr p1, v1
+    cmp-long p2, v1, v3
 
-    const-wide/16 v1, 0x7530
+    if-gez p2, :cond_75
 
-    cmp-long v3, p1, v1
+    invoke-static {p1}, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->wifiWanted(Landroid/content/Context;)Z
 
-    if-gez v3, :cond_df
+    move-result p2
 
-    .line 95
-    sput-boolean v6, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->displaced:Z
+    if-eqz p2, :cond_75
 
-    .line 96
-    const-string p1, "client Wi-Fi took the projection access point\'s place: it comes back when client Wi-Fi is off"
+    .line 170
+    invoke-static {p1}, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->toClient(Landroid/content/Context;)V
 
-    invoke-static {v0, p1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
-    :try_end_df
-    .catchall {:try_start_bf .. :try_end_df} :catchall_e0
-
-    :cond_df
-    :goto_df
     return-void
 
-    :catchall_e0
+    .line 173
+    :cond_75
+    sget-boolean p2, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->handoff:Z
+
+    if-nez p2, :cond_7b
+
+    goto/16 :goto_106
+
+    .line 174
+    :cond_7b
+    sput-boolean v6, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->handoff:Z
+
+    .line 175
+    sget-boolean p2, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->projectionUp:Z
+
+    if-nez p2, :cond_83
+
+    goto/16 :goto_106
+
+    :cond_83
+    const/4 v4, 0x1
+
+    goto/16 :goto_103
+
+    :cond_86
+    const/16 p2, 0xc
+
+    if-ne v3, p2, :cond_8c
+
+    goto/16 :goto_106
+
+    .line 179
+    :cond_8c
+    sput-boolean v6, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->handoff:Z
+
+    .line 180
+    iget p2, p0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->next:I
+
+    if-ne p2, v5, :cond_97
+
+    iget-object p2, p0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->handler:Landroid/os/Handler;
+
+    invoke-virtual {p2, p0}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
+
+    .line 181
+    :cond_97
+    sget-boolean p2, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->clientNext:Z
+
+    const/16 v2, 0xb
+
+    if-eqz p2, :cond_be
+
+    if-eq v3, v2, :cond_a3
+
+    const/16 p2, 0xe
+
+    if-ne v3, p2, :cond_be
+
+    .line 182
+    :cond_a3
+    sput-boolean v6, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->clientNext:Z
+
+    .line 183
+    invoke-virtual {p1, v7}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+
+    move-result-object p2
+
+    check-cast p2, Landroid/net/wifi/WifiManager;
+
+    .line 184
+    invoke-virtual {p2, v5}, Landroid/net/wifi/WifiManager;->setWifiEnabled(Z)Z
+
+    move-result p2
+
+    new-instance v7, Ljava/lang/StringBuilder;
+
+    invoke-direct {v7, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v7, p2}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v7}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p2
+
+    invoke-static {v0, p2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    :cond_be
+    const/16 p2, 0xa
+
+    if-eq v3, p2, :cond_c4
+
+    if-ne v3, v2, :cond_106
+
+    .line 186
+    :cond_c4
+    sget-boolean p2, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->projectionUp:Z
+
+    if-nez p2, :cond_c9
+
+    goto :goto_106
+
+    .line 187
+    :cond_c9
+    sput-boolean v6, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->projectionUp:Z
+
+    .line 188
+    const-string p2, "projection access point down"
+
+    invoke-static {v0, p2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    .line 189
+    sget-boolean p2, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->clientOn:Z
+
+    if-nez p2, :cond_106
+
+    sget-boolean p2, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->clientNext:Z
+
+    if-nez p2, :cond_106
+
+    invoke-static {p1}, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->wifiWanted(Landroid/content/Context;)Z
+
+    move-result p2
+
+    if-nez p2, :cond_106
+
+    invoke-static {p1}, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->settingsShown(Landroid/content/Context;)Z
+
+    move-result p2
+
+    if-nez p2, :cond_e5
+
+    goto :goto_106
+
+    .line 190
+    :cond_e5
+    sput-boolean v5, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->waitSettings:Z
+
+    .line 191
+    const-string p2, "the Wi-Fi settings turned it off with Wi-Fi off: it comes back once they close"
+
+    invoke-static {v0, p2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    .line 192
+    sget-boolean p2, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->windows:Z
+
+    if-eqz p2, :cond_103
+
+    goto :goto_106
+
+    :cond_f1
+    if-eqz v3, :cond_107
+
+    if-eq v3, v4, :cond_107
+
+    const/4 p2, 0x3
+
+    if-ne v3, p2, :cond_f9
+
+    goto :goto_107
+
+    :cond_f9
+    if-ne v3, v5, :cond_106
+
+    .line 201
+    sget-boolean p2, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->clientOn:Z
+
+    if-nez p2, :cond_100
+
+    goto :goto_106
+
+    .line 202
+    :cond_100
+    sput-boolean v6, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->clientOn:Z
+    :try_end_102
+    .catchall {:try_start_2a .. :try_end_102} :catchall_10c
+
+    const/4 v4, 0x0
+
+    .line 209
+    :cond_103
+    :goto_103
+    invoke-virtual {p0, p1, v4}, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->later(Landroid/content/Context;I)V
+
+    :cond_106
+    :goto_106
+    return-void
+
+    .line 197
+    :cond_107
+    :goto_107
+    :try_start_107
+    sput-boolean v5, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->clientOn:Z
+
+    .line 198
+    sput-boolean v6, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->waitSettings:Z
+    :try_end_10b
+    .catchall {:try_start_107 .. :try_end_10b} :catchall_10c
+
+    return-void
+
+    :catchall_10c
     move-exception p1
 
-    .line 102
+    .line 206
+    invoke-static {p1}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
+
+    move-result-object p1
+
     new-instance p2, Ljava/lang/StringBuilder;
 
     const-string v1, "state: "
 
     invoke-direct {p2, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    invoke-virtual {p2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+    invoke-virtual {p2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {p2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
@@ -964,6 +1979,75 @@ N Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; com/daudio/app/pho
     return-void
 .end method
 
+.method public run()V
+    .registers 4
+
+    .line 234
+    iget v0, p0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->next:I
+
+    const/4 v1, 0x1
+
+    if-ne v0, v1, :cond_b
+
+    .line 235
+    iget-object v0, p0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->ctx:Landroid/content/Context;
+
+    invoke-virtual {p0, v0}, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->handoff(Landroid/content/Context;)V
+
+    return-void
+
+    :cond_b
+    const/4 v1, 0x2
+
+    if-ne v0, v1, :cond_2d
+
+    .line 239
+    sget-boolean v0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->waitSettings:Z
+
+    if-nez v0, :cond_13
+
+    return-void
+
+    .line 240
+    :cond_13
+    iget-object v0, p0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->ctx:Landroid/content/Context;
+
+    invoke-static {v0}, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->settingsInFront(Landroid/content/Context;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_23
+
+    .line 241
+    iget-object v0, p0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->handler:Landroid/os/Handler;
+
+    const-wide/16 v1, 0x7d0
+
+    invoke-virtual {v0, p0, v1, v2}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
+
+    return-void
+
+    :cond_23
+    const/4 v0, 0x0
+
+    .line 244
+    sput-boolean v0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->waitSettings:Z
+
+    .line 245
+    const-string v0, "NemWifiAp"
+
+    const-string v1, "the Wi-Fi settings closed with Wi-Fi off: the access point comes back"
+
+    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    .line 247
+    :cond_2d
+    iget-object v0, p0, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->ctx:Landroid/content/Context;
+
+    invoke-static {v0}, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->restore(Landroid/content/Context;)V
+
+    return-void
+.end method
 
 C Lcom/daudio/app/phoneprojection/wireless/service/WirelessPhoneProjectionService;
 K onBind(Landroid/content/Intent;)Landroid/os/IBinder;
@@ -975,58 +2059,108 @@ M 47ccfd3749496abb 0 1
 H 1 1 0 3 e96de8ae77553cec 1
 invoke-static {p0}, Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;->arm(Landroid/content/Context;)V
 E
+D Lcom/daudio/app/phoneprojection/c/b;
+D Lcom/daudio/app/phoneprojection/d;
+D Lcom/daudio/app/phoneprojection/wireless/service/WirelessPhoneProjectionService;
+R Landroid/app/ActivityManager$RunningTaskInfo; topActivity:Landroid/content/ComponentName;
+R Landroid/app/ActivityManager; getRunningTasks(I)Ljava/util/List;
+R Landroid/bluetooth/BluetoothAdapter; getBondedDevices()Ljava/util/Set;
+R Landroid/bluetooth/BluetoothAdapter; getDefaultAdapter()Landroid/bluetooth/BluetoothAdapter;
+R Landroid/bluetooth/BluetoothDevice; getAddress()Ljava/lang/String;
+R Landroid/bluetooth/BluetoothDevice; getName()Ljava/lang/String;
 R Landroid/content/BroadcastReceiver; <init>()V
+R Landroid/content/ComponentName; getClassName()Ljava/lang/String;
+R Landroid/content/ComponentName; getPackageName()Ljava/lang/String;
 R Landroid/content/Context; getApplicationContext()Landroid/content/Context;
+R Landroid/content/Context; getContentResolver()Landroid/content/ContentResolver;
+R Landroid/content/Context; getPackageManager()Landroid/content/pm/PackageManager;
 R Landroid/content/Context; getSystemService(Ljava/lang/String;)Ljava/lang/Object;
 R Landroid/content/Context; registerReceiver(Landroid/content/BroadcastReceiver;Landroid/content/IntentFilter;)Landroid/content/Intent;
 R Landroid/content/Intent; getAction()Ljava/lang/String;
 R Landroid/content/Intent; getIntExtra(Ljava/lang/String;I)I
 R Landroid/content/IntentFilter; <init>(Ljava/lang/String;)V
 R Landroid/content/IntentFilter; addAction(Ljava/lang/String;)V
+R Landroid/content/pm/PackageManager; hasSystemFeature(Ljava/lang/String;)Z
 R Landroid/net/wifi/WifiManager; getWifiApConfiguration()Landroid/net/wifi/WifiConfiguration;
 R Landroid/net/wifi/WifiManager; getWifiApMode()I
+R Landroid/net/wifi/WifiManager; getWifiApState()I
+R Landroid/net/wifi/WifiManager; getWifiState()I
 R Landroid/net/wifi/WifiManager; isWifiApEnabled()Z
 R Landroid/net/wifi/WifiManager; setWifiApEnabledForConnectivity(Landroid/net/wifi/WifiConfiguration;Z)Z
-R Landroid/os/Handler; <init>(Landroid/os/Looper;)V
+R Landroid/net/wifi/WifiManager; setWifiEnabled(Z)Z
+R Landroid/os/Handler; <init>(Landroid/os/Looper;Landroid/os/Handler$Callback;)V
+R Landroid/os/Handler; obtainMessage(IIILjava/lang/Object;)Landroid/os/Message;
 R Landroid/os/Handler; postDelayed(Ljava/lang/Runnable;J)Z
+R Landroid/os/Handler; removeCallbacks(Ljava/lang/Runnable;)V
 R Landroid/os/Looper; getMainLooper()Landroid/os/Looper;
+R Landroid/os/Message; arg1:I
+R Landroid/os/Message; obj:Ljava/lang/Object;
+R Landroid/os/Message; sendToTarget()V
+R Landroid/os/Message; what:I
 R Landroid/os/SystemClock; elapsedRealtime()J
+R Landroid/provider/Settings$Global; getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
 R Landroid/util/Log; e(Ljava/lang/String;Ljava/lang/String;)I
 R Landroid/util/Log; i(Ljava/lang/String;Ljava/lang/String;)I
-R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp$1; <init>(Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;Landroid/content/Context;)V
-R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp$1; this$0:Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;
-R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp$1; val$ctx:Landroid/content/Context;
+R Landroid/view/ExtendedWindowManager$WindowVisibilityListener; <init>()V
+R Landroid/view/ExtendedWindowManager; <init>(Landroid/content/Context;)V
+R Landroid/view/ExtendedWindowManager; registerWindowVisibilityListener(Landroid/view/ExtendedWindowManager$WindowVisibilityListener;)V
+R Lcom/daudio/app/phoneprojection/c/b; gu()Lcom/daudio/app/phoneprojection/c/b;
+R Lcom/daudio/app/phoneprojection/c/b; k(Ljava/lang/String;)Z
+R Lcom/daudio/app/phoneprojection/c/b; r(Ljava/lang/String;)Z
+R Lcom/daudio/app/phoneprojection/d; dV()Z
+R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp$Windows; <init>()V
 R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; <init>()V
+R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; WIRELESS:[Ljava/lang/String;
+R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; app:Landroid/content/Context;
 R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; arm(Landroid/content/Context;)V
 R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; armed:Z
-R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; displaced:Z
+R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; bootClient:Z
+R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; clientNext:Z
+R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; clientOn:Z
+R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; ctx:Landroid/content/Context;
+R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; handler:Landroid/os/Handler;
+R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; handoff(Landroid/content/Context;)V
+R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; handoff:Z
+R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; hasAddress(Ljava/lang/String;)Z
 R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; isInitialStickyBroadcast()Z
-R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; onReceive(Landroid/content/Context;Landroid/content/Intent;)V
-R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; phone:Ljava/lang/String;
-R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; projectingPhone()Ljava/lang/String;
-R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; projectionDownAt:J
+R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; later(Landroid/content/Context;I)V
+R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; next:I
+R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; phone()Landroid/bluetooth/BluetoothDevice;
 R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; projectionUp:Z
-R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; reconnectWhenUp(Ljava/lang/String;)V
 R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; restore(Landroid/content/Context;)V
+R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; self:Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp;
 R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; service:Landroid/content/Context;
-R Ljava/lang/Boolean; TYPE:Ljava/lang/Class;
-R Ljava/lang/Boolean; valueOf(Z)Ljava/lang/Boolean;
-R Ljava/lang/Class; getDeclaredField(Ljava/lang/String;)Ljava/lang/reflect/Field;
-R Ljava/lang/Class; getDeclaredFields()[Ljava/lang/reflect/Field;
-R Ljava/lang/Class; getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; settingsInFront(Landroid/content/Context;)Z
+R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; settingsShown(Landroid/content/Context;)Z
+R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; shown:Ljava/util/Set;
+R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; toClient(Landroid/content/Context;)V
+R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; tries:I
+R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; waitSettings:Z
+R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; wifiWanted(Landroid/content/Context;)Z
+R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; windows:Z
+R Lcom/daudio/app/phoneprojection/wireless/service/NemWifiAp; wireless(Landroid/content/Context;)Z
+R Lcom/daudio/app/phoneprojection/wireless/service/WirelessPhoneProjectionService; f(Ljava/lang/String;Ljava/lang/String;)V
 R Ljava/lang/Class; getName()Ljava/lang/String;
-R Ljava/lang/Object; <init>()V
 R Ljava/lang/Object; getClass()Ljava/lang/Class;
 R Ljava/lang/String; endsWith(Ljava/lang/String;)Z
 R Ljava/lang/String; equals(Ljava/lang/Object;)Z
-R Ljava/lang/String; length()I
+R Ljava/lang/String; valueOf(Ljava/lang/Object;)Ljava/lang/String;
 R Ljava/lang/StringBuilder; <init>(Ljava/lang/String;)V
 R Ljava/lang/StringBuilder; append(I)Ljava/lang/StringBuilder;
-R Ljava/lang/StringBuilder; append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
 R Ljava/lang/StringBuilder; append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 R Ljava/lang/StringBuilder; append(Z)Ljava/lang/StringBuilder;
 R Ljava/lang/StringBuilder; toString()Ljava/lang/String;
-R Ljava/lang/reflect/Field; get(Ljava/lang/Object;)Ljava/lang/Object;
-R Ljava/lang/reflect/Field; getType()Ljava/lang/Class;
-R Ljava/lang/reflect/Field; setAccessible(Z)V
-R Ljava/lang/reflect/Method; invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+R Ljava/net/InetAddress; isSiteLocalAddress()Z
+R Ljava/net/NetworkInterface; getByName(Ljava/lang/String;)Ljava/net/NetworkInterface;
+R Ljava/net/NetworkInterface; getInetAddresses()Ljava/util/Enumeration;
+R Ljava/util/Enumeration; hasMoreElements()Z
+R Ljava/util/Enumeration; nextElement()Ljava/lang/Object;
+R Ljava/util/HashSet; <init>()V
+R Ljava/util/Iterator; hasNext()Z
+R Ljava/util/Iterator; next()Ljava/lang/Object;
+R Ljava/util/List; get(I)Ljava/lang/Object;
+R Ljava/util/List; isEmpty()Z
+R Ljava/util/Set; add(Ljava/lang/Object;)Z
+R Ljava/util/Set; isEmpty()Z
+R Ljava/util/Set; iterator()Ljava/util/Iterator;
+R Ljava/util/Set; remove(Ljava/lang/Object;)Z

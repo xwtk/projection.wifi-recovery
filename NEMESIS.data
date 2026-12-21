@@ -4,20 +4,33 @@ id=projection.wifi-recovery
 name=Phone Projection after Wi-Fi Use
 favicon=files/icon.png
 type=application
-package-version=1.0.1
-short-desc="The projection hotspot comes back when Wi-Fi is turned off."
-detailed-desc="Joining a Wi-Fi network turns off the hotspot wireless CarPlay and Android Auto use, until the next start. With this, the hotspot comes back once Wi-Fi is off, and the phone that was projecting connects again."
-changelog="Package icon"
+package-version=1.0.2
+short-desc="Projection hotspot whenever Wi-Fi is off; restarts keep Wi-Fi."
+detailed-desc="Wi-Fi off means the hotspot wireless CarPlay and Android Auto use, with the phone on Bluetooth joining it: when you turn Wi-Fi off, and when you leave the Wi-Fi settings, which turn it off. A restart with Wi-Fi on comes back with Wi-Fi on."
+changelog="Hotspot whenever Wi-Fi is off; restarts keep Wi-Fi as it was"
 os=any
 models=any
 depends=usb-handler@>=1.17.2,projection.carplay-aa@>=1.0.0
 ; no preinstall: LivePatch refuses a PhoneProjection that is not an odex itself
 
-; PhoneProjection's wireless service arms a receiver (native/NemWifiAp.java) from onBind and onStartCommand. It
-; remembers that the projection access point (apMode 2) went down for client Wi-Fi, starts it again
-; (setWifiApEnabledForConnectivity, which also saves wifi_ap_on=1) once client Wi-Fi is off, and hands the phone
-; that was projecting to the stock "Hotspot, continue" reconnect. An access point turned off on its own, or the
-; owner's hotspot, is left alone. Ports on projection.carplay-aa's PhoneProjection, which leaves both methods stock.
+; PhoneProjection's wireless service arms a receiver (native/NemWifiAp.java) from onBind and onStartCommand, on
+; the units WifiService starts the projection access point on (wireless CarPlay or Android Auto). wlan0 then follows
+; the Wi-Fi switch (wifi_on, which WifiService saves before it acts): off, the projection access point (apMode 2,
+; setWifiApEnabledForConnectivity); on, client Wi-Fi.
+; - Boot: WifiService's WifiInitThread starts the access point whatever wifi_on is, and checkAndStartWifi never turns
+;   client Wi-Fi back on. With wifi_on on, the access point goes off and client Wi-Fi on (within 3 min of boot).
+; - Client Wi-Fi from on to off: the access point starts 1.5 s later, unless client Wi-Fi is wanted on again or an
+;   access point is up or starting by then (the owner's hotspot, "Hotspot, continue").
+; - The stock Wi-Fi settings screen (WifiClientSettings.onResume) turns the access point off each time it comes to
+;   the front. With Wi-Fi off, it starts again once no window of the settings shows (ExtendedWindowManager's window
+;   visibility; a 2 s look at the front task without it). Not before: the projection's own "disconnected" popup has
+;   the screen resume, and turn it off again, within seconds.
+; Once an access point this started is up and wlan0 has its address, the phone on Bluetooth is connected the way its
+; entry in the stock device list does (connectivityConnectPPHandler): the one whose projection Bluetooth channel is
+; up (it waits on "Continue on the vehicle screen", the car having had no access point to offer), else one connected,
+; unless a projection is on already. The stock onWiFiConnectivityAP, which the "Hotspot, continue" reconnect goes
+; through, clears the phone it would connect before it reads it. Ports on projection.carplay-aa's PhoneProjection,
+; which leaves both methods stock.
 ; Contributed on feature/epp-ewf (as wireless.projection 2.0.5).
 [patch.1]
 target=/system/app/PhoneProjection.odex

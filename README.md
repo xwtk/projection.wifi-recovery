@@ -1,6 +1,7 @@
 # Phone Projection after Wi-Fi Use
 
-The projection hotspot comes back when Wi-Fi is turned off.
+The projection hotspot whenever Wi-Fi is off: it comes back when Wi-Fi is turned off, and when the Wi-Fi settings,
+which turn it off, are left. A restart with Wi-Fi on comes back with Wi-Fi on.
 
 A [NEMESIS](https://github.com/xwtk/hmg_nemesis) package (`id=projection.wifi-recovery`) for the Gen5W head unit. Install it from the NEMESIS Package Store.
 
