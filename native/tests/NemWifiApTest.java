@@ -4,12 +4,20 @@ import android.app.ActivityManager;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
 import android.net.wifi.WifiManager;
 import android.os.Handler;
 import android.os.SystemClock;
+import android.phoneprojection.WLDeviceInfo;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.ExtendedWindowManager;
+
+import com.daudio.app.phoneprojection.c.b;
+import com.daudio.app.phoneprojection.d;
+import com.daudio.app.phoneprojection.wireless.a.f;
+import com.daudio.app.phoneprojection.wireless.info.WPPDeviceStatusInfo;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -41,8 +49,10 @@ public final class NemWifiApTest {
         SystemClock.now = armedAt;
     }
 
+    static WirelessPhoneProjectionService service;
+
     static void arm() {
-        NemWifiAp.arm(new WirelessPhoneProjectionService());
+        NemWifiAp.arm(service = new WirelessPhoneProjectionService());
     }
 
     /** how often it got to asking the phone; without a wlan0 with an address, as here, it says so instead */
@@ -50,6 +60,47 @@ public final class NemWifiApTest {
         int n = 0;
         for (String s : Log.said) if (s.endsWith("asked to join the access point")) n++;
         return n;
+    }
+
+    /** hmg_nemesis#391: a boot with Wi-Fi off, with the phone on Bluetooth and wlan0 having an address */
+    static void drive() throws Exception {
+        boot(0, 30000);
+        WirelessPhoneProjectionService.session = new WPPDeviceStatusInfo();
+        WirelessPhoneProjectionService.connected = WirelessPhoneProjectionService.asked = 0;
+        WirelessPhoneProjectionService.connecting = WirelessPhoneProjectionService.declines = WirelessPhoneProjectionService.adding = d.on = false;
+        WirelessPhoneProjectionService.phone = null;
+        f.known = new WLDeviceInfo();
+        b.spp = true;
+        arm();
+        wm.receiver = NemWifiAp.self = new NemWifiAp() {
+            @Override
+            boolean hasAddress(String name) {
+                return name.equals("wlan0") && SystemClock.now >= addressAt;
+            }
+        };
+        addressAt = 0;
+    }
+
+    static long addressAt;
+
+    static void ready(int ready) {
+        service.ready(f.known, ready, null);
+    }
+
+    /** the phone asks at 30 s and the firmware's access point is up at 31: connected by 60 s, and how often */
+    static int connects(int mode) {
+        ready(1);
+        wm.ap(true, mode);
+        Handler.until(60000);
+        return connects();
+    }
+
+    static void heard(int state) {
+        NemWifiAp.self.onReceive(new Context(), new Intent("android.net.wifi.WIFI_AP_STATE_CHANGED", state));
+    }
+
+    static int connects() {
+        return WirelessPhoneProjectionService.connected + WirelessPhoneProjectionService.asked;
     }
 
     static boolean projection() {
@@ -123,6 +174,246 @@ public final class NemWifiApTest {
         wm.setWifiEnabled(false);
         Handler.until(100000);
         check("and off again: the hotspot is back, the phone asked", projection() && asked() == 1);
+
+        drive();
+        check("#391, the phone asks before the firmware's hotspot is up: connected once", connects(2) == 1 && wm.calls.isEmpty());
+        wm.ap(false, 0);
+        Handler.until(65000);
+        WirelessPhoneProjectionService.connecting = false;
+        wm.ap(true, 2);
+        Handler.until(90000);
+        check("the hotspot goes off and on later: not connected again", connects() == 1);
+
+        drive();
+        addressAt = 34500;
+        ready(1);
+        wm.ap(true, 2);
+        Handler.until(34900);
+        check("wlan0 has no address yet: waits", connects() == 0);
+        Handler.until(60000);
+        check("and connects once it has", connects() == 1);
+
+        drive();
+        addressAt = Long.MAX_VALUE;
+        check("wlan0 never gets one: left alone", connects(2) == 0);
+        wm.ap(false, 0);
+        Handler.until(65000);
+        addressAt = 0;
+        wm.ap(true, 2);
+        Handler.until(90000);
+        check("nor at a later hotspot", connects() == 0);
+
+        drive();
+        wm.ap(true, 2);
+        Handler.until(32000);
+        ready(1);
+        Handler.until(60000);
+        check("the hotspot is up first: the car's own connect, once", connects() == 1);
+
+        drive();
+        service.ready(f.known, 1, new Runnable() {
+            public void run() {
+                wm.ap(true, 2);
+                Handler.until(31500); // up, and heard, while the service handles the request
+            }
+        });
+        Handler.until(60000);
+        check("the hotspot comes up while the service handles the request: connected once", connects() == 1);
+
+        drive();
+        ready(1);
+        wm.ap(true, 2);
+        Handler.until(32000);
+        ready(1);
+        Handler.until(60000);
+        check("the phone asks again with the hotspot up: the car's own connect, once", connects() == 1);
+
+        drive();
+        wm.ap(true, 2);
+        Handler.until(32000);
+        WirelessPhoneProjectionService.declines = true;
+        ready(1);
+        Handler.until(60000);
+        check("the car turns the phone down with the hotspot up: not tried again", connects() == 1);
+
+        drive();
+        ready(1);
+        wm.ap(true, 2);
+        Handler.until(32000);
+        ready(1);
+        WirelessPhoneProjectionService.connecting = false;
+        Handler.until(60000);
+        check("and that one is over at once: not connected again", connects() == 1);
+
+        drive();
+        WirelessPhoneProjectionService.adding = true;
+        ready(1);
+        wm.ap(true, 2);
+        Handler.until(32000);
+        ready(1);
+        Handler.until(60000);
+        check("the phone asks again and the car ignores that: still connected once", connects() == 1);
+
+        drive();
+        ready(1);
+        wm.ap(true, 2);
+        Handler.until(32000);
+        WirelessPhoneProjectionService.phone = null;
+        Handler.until(60000);
+        check("another driver's profile meanwhile: left alone", connects() == 0);
+
+        drive();
+        ready(0);
+        wm.ap(true, 2);
+        Handler.until(60000);
+        check("a phone that says it is not ready: left alone", connects() == 0);
+
+        drive();
+        ready(1);
+        wm.ap(true, 2);
+        Handler.until(32000);
+        ready(0);
+        Handler.until(60000);
+        check("the phone is no longer ready: left alone", connects() == 0);
+
+        drive();
+        ready(1);
+        wm.ap(true, 2);
+        Handler.until(32000);
+        d.meanwhile = new Runnable() {
+            public void run() {
+                ready(0);
+            }
+        };
+        Handler.until(60000);
+        check("the phone is no longer ready, said just before it is connected: left alone", connects() == 0);
+
+        drive();
+        ready(1);
+        wm.ap(true, 2);
+        Handler.until(32000);
+        b.spp = false;
+        Handler.until(60000);
+        check("the phone's Bluetooth channel is gone: left alone", connects() == 0);
+
+        for (int st = 1; st < 5; st++) { // from before the phone asks, and from after: 2 connecting, 3 connected
+            drive();
+            WirelessPhoneProjectionService.session.device = st == 1 || st == 4 ? 0 : st;
+            d.on = st == 1;
+            WirelessPhoneProjectionService.connecting = st == 4;
+            ready(1);
+            wm.ap(true, 2);
+            Handler.until(32000);
+            WirelessPhoneProjectionService.session.device = 0;
+            WirelessPhoneProjectionService.connecting = d.on = false;
+            Handler.until(60000);
+            check("CarPlay (" + st + ") when the phone asks, over before the hotspot's 2 s are: left alone", connects() == 0);
+
+            drive();
+            ready(1);
+            wm.ap(true, 2);
+            Handler.until(32000);
+            WirelessPhoneProjectionService.session.device = st == 1 || st == 4 ? 0 : st;
+            d.on = st == 1;
+            WirelessPhoneProjectionService.connecting = st == 4;
+            Handler.until(60000);
+            check("CarPlay (" + st + ") by the time the phone would be connected: left alone", connects() == 0);
+        }
+
+        drive();
+        f.known.type = 1;
+        check("an iPhone: left alone", connects(2) == 0);
+        drive();
+        f.known.transfer = 0;
+        check("a phone on the cable: left alone", connects(2) == 0);
+        drive();
+        f.known.accepted = false;
+        check("a phone whose first connection the owner has not accepted: left alone", connects(2) == 0);
+        drive();
+        check("the owner's hotspot: left alone", connects(1) == 0);
+
+        drive();
+        ready(1);
+        wm.ap(true, 2);
+        Handler.until(32000);
+        wm.ap(false, 0);
+        Handler.until(40000);
+        check("the hotspot goes off again at once: not yet", connects() == 0);
+        wm.ap(true, 2);
+        Handler.until(60000);
+        check("and connected when it is back", connects() == 1);
+
+        drive(); // client Wi-Fi in use, the phone asks, Wi-Fi off, and another access point is quicker than this one
+        wm.setWifiEnabled(true);
+        Handler.until(35000);
+        ready(1);
+        wm.setWifiEnabled(false);
+        Handler.until(36100);
+        wm.ap(true, 2);
+        Handler.until(37200);
+        wm.ap(false, 0);
+        Handler.until(38300);
+        check("a restore under way is still done", wm.calls.contains("ap true"));
+
+        drive(); // the same, and the news of this one's hotspot waits behind the retry due for the other
+        wm.setWifiEnabled(true);
+        Handler.until(35000);
+        ready(1);
+        wm.setWifiEnabled(false);
+        Handler.until(36100);
+        wm.mode = 2;
+        heard(wm.ap = 13);
+        Handler.until(36500);
+        heard(wm.ap = 11);
+        Handler.until(37600);
+        wm.receiver = null;
+        wm.ap = 13;
+        Handler.until(38200);
+        heard(13);
+        Handler.until(60000);
+        check("another hotspot, gone again, then this one's: asked once", wm.calls.contains("ap true") && connects() == 1);
+
+        drive();
+        wm.setWifiEnabled(true);
+        Handler.until(35000);
+        ready(1);
+        wm.setWifiEnabled(false);
+        Handler.until(60000);
+        check("a hotspot this starts, with a phone that asked: asked once, as before", projection()
+                && WirelessPhoneProjectionService.asked == 1 && WirelessPhoneProjectionService.connected == 0);
+        wm.ap(false, 0);
+        Handler.until(65000);
+        WirelessPhoneProjectionService.connecting = false;
+        wm.ap(true, 2);
+        Handler.until(90000);
+        check("and not at a later hotspot", connects() == 1);
+
+        drive();
+        addressAt = 40550;
+        wm.setWifiEnabled(true);
+        Handler.until(35000);
+        wm.setWifiEnabled(false);
+        Handler.until(38000); // on its way
+        service.ready(f.known, 1, new Runnable() {
+            public void run() {
+                Handler.until(38600); // up, and heard, while the service handles the request
+            }
+        });
+        Handler.until(60000);
+        check("that hotspot comes up while the service handles the request, its address late: asked once", connects() == 1);
+        wm.ap(false, 0);
+        Handler.until(65000);
+        WirelessPhoneProjectionService.connecting = false;
+        wm.ap(true, 2);
+        Handler.until(90000);
+        check("and not at a later hotspot either", connects() == 1);
+        wm.ap(false, 0);
+        Handler.until(95000);
+        ready(1);
+        wm.ap(true, 2);
+        Handler.until(120000);
+        check("it goes off, the phone asks, and one this did not start comes up: connected", connects() == 2);
+        b.spp = false;
 
         boot(1, 400000); // PhoneProjection started again during a drive on Wi-Fi
         wm.client = 3;
