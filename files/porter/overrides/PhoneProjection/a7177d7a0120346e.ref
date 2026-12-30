@@ -1,0 +1,2 @@
+# Read: the same question, is the phone's projection Bluetooth channel up (IbtcmIsSppConnectedDevice), and the same log; without a manager it is false.
+# ECOKMC.USA V014.010.250818 and ECOHMCSE.USA V014.011.251120: Lcom/daudio/app/phoneprojection/c/b;->r(Ljava/lang/String;)Z, which NemWifiAp calls.
