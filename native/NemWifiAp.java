@@ -14,6 +14,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
 import android.os.SystemClock;
+import android.phoneprojection.WLDeviceInfo;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.ExtendedWindowManager;
@@ -59,8 +60,13 @@ import java.util.Set;
  * entry in the stock device list does (connectivityConnectPPHandler): the phone whose projection Bluetooth channel is
  * up, else one connected over Bluetooth, unless a projection is on already. Armed once from
  * WirelessPhoneProjectionService (onBind, onStartCommand).
+ *
+ * The same request is lost at a boot where the phone is faster than the access point the firmware or wireless.projection
+ * starts (xwtk/hmg_nemesis#391). An Android Auto phone the car had no access point for (asking() and asked(), around the
+ * service's own handling) is connected once the projection one is up, as if it asked then: by the service's automatic
+ * connect, so the phone's auto-connect setting and carplay-aa's hold after Android Auto was ended on the car count.
  */
-public final class NemWifiAp extends BroadcastReceiver implements Runnable, Handler.Callback {
+public class NemWifiAp extends BroadcastReceiver implements Runnable, Handler.Callback {
     static final String TAG = "NemWifiAp";
     static final String AP_ACTION = "android.net.wifi.WIFI_AP_STATE_CHANGED";
     static final int AP_DISABLING = 10, AP_DISABLED = 11, AP_ENABLING = 12, AP_ENABLED = 13, AP_FAILED = 14;
@@ -85,6 +91,13 @@ public final class NemWifiAp extends BroadcastReceiver implements Runnable, Hand
     static final int RESTORE = 0, HANDOFF = 1, SETTINGS = 2;
     /** handleMessage(): one of the Wi-Fi settings' windows shows (arg1 1) or no longer does (0); obj, its class */
     static final int WINDOW = 1;
+    /** handleMessage(): a phone asked and there was no access point (ASKED); connect it (AGAIN; arg1, looks for wlan0's
+     *  address left) */
+    static final int ASKED = 2, AGAIN = 3;
+    /** WLDeviceInfo: getWLDType() of an Android Auto phone, getWLTransferType() of a wireless one */
+    static final int ANDROID_AUTO = 2, WIRELESS_TRANSFER = 1;
+    /** WPPDeviceStatusInfo.jO(): the session is connecting, or connected */
+    static final int CONNECTING = 2, CONNECTED = 3;
     /** the stock Wi-Fi settings, whose screen turns the access point off each time it comes to the front */
     static final String WIFI_SETTINGS = "com.hkmc.wifisettings";
     /** Settings.Global.WIFI_ON: 1 on, 2 on in airplane mode, 0 or 3 off */
@@ -111,6 +124,8 @@ public final class NemWifiAp extends BroadcastReceiver implements Runnable, Hand
     private static boolean bootAsk;
     /** the Wi-Fi settings turned the access point off with Wi-Fi off: it comes back once they no longer show */
     private static boolean waitSettings;
+    /** the address of the phone whose request the service dropped, as there was no access point; its next one clears it */
+    private static volatile String early;
     /** the firmware took the window listener: it says when the Wi-Fi settings show */
     private static boolean windows;
     /** the Wi-Fi settings' windows that show (main thread only) */
@@ -133,7 +148,7 @@ public final class NemWifiAp extends BroadcastReceiver implements Runnable, Hand
         try {
             app = c.getApplicationContext() != null ? c.getApplicationContext() : c;
             WifiManager wm = (WifiManager) app.getSystemService(Context.WIFI_SERVICE);
-            projectionUp = wm.isWifiApEnabled() && wm.getWifiApMode() == AP_MODE_CONNECTIVITY;
+            projectionUp = projection(wm);
             int st = wm.getWifiState();
             clientOn = st == CLIENT_DISABLING || st == CLIENT_ENABLING || st == CLIENT_ENABLED;
             self = new NemWifiAp();
@@ -168,6 +183,7 @@ public final class NemWifiAp extends BroadcastReceiver implements Runnable, Hand
                     waitSettings = false;
                     Log.i(TAG, "access point up (" + (projectionUp ? "projection" : "hotspot") + ")");
                     offAfterRestart(c);
+                    lookAgain();
                     if (!handoff) return;
                     handoff = false;
                     if (!projectionUp) return;
@@ -206,7 +222,9 @@ public final class NemWifiAp extends BroadcastReceiver implements Runnable, Hand
     /** one of the Wi-Fi settings' windows showed or hid: once none shows, the access point they turned off comes back */
     @Override
     public boolean handleMessage(Message m) {
-        if (m.what != WINDOW) return false;
+        if (m.what == ASKED) lookAgain();
+        else if (m.what == AGAIN) again(m.arg1);
+        if (m.what != WINDOW) return true;
         if (m.arg1 != 0) shown.add((String) m.obj);
         else shown.remove(m.obj);
         if (!shown.isEmpty() || !waitSettings) return true;
@@ -295,7 +313,7 @@ public final class NemWifiAp extends BroadcastReceiver implements Runnable, Hand
     void handoff(Context c) {
         try {
             WifiManager wm = (WifiManager) c.getSystemService(Context.WIFI_SERVICE);
-            if (!wm.isWifiApEnabled() || wm.getWifiApMode() != AP_MODE_CONNECTIVITY) return;
+            if (!projection(wm)) return;
             if (!hasAddress(WLAN)) {
                 if (--tries > 0) handler.postDelayed(this, HANDOFF_MS);
                 else Log.i(TAG, WLAN + " has no address: no phone asked to join the access point");
@@ -318,6 +336,77 @@ public final class NemWifiAp extends BroadcastReceiver implements Runnable, Hand
         }
     }
 
+    /** IWLDeviceListener's ready event, before the service handles it (its binder thread): is there no access point? */
+    public static boolean asking(WLDeviceInfo i) {
+        try {
+            if (i == null || self == null) return false;
+            if (i.getWLDevBtAddr() != null && i.getWLDevBtAddr().equals(early)) early = null;
+            return !((WifiManager) app.getSystemService(Context.WIFI_SERVICE)).isWifiApEnabled();
+        } catch (Throwable t) {
+            Log.e(TAG, "asking: " + t);
+            return false;
+        }
+    }
+
+    /** the same event, after: with no access point before and no session, the service has dropped a phone that is ready */
+    public static void asked(WLDeviceInfo i, int ready, boolean noAp) {
+        try {
+            if (!noAp || ready != 1 || !(service instanceof WirelessPhoneProjectionService)
+                    || busy((WirelessPhoneProjectionService) service)) return;
+            early = i.getWLDevBtAddr();
+            self.handler.obtainMessage(ASKED, 0, 0, null).sendToTarget();
+        } catch (Throwable t) {
+            Log.e(TAG, "asked: " + t);
+        }
+    }
+
+    /** a projection is on, or the service is connecting one */
+    static boolean busy(WirelessPhoneProjectionService s) {
+        int session = WirelessPhoneProjectionService.e(s).jO();
+        return com.daudio.app.phoneprojection.d.dV() || session == CONNECTING || session == CONNECTED || s.nemConnecting();
+    }
+
+    static boolean projection(WifiManager wm) {
+        return wm.isWifiApEnabled() && wm.getWifiApMode() == AP_MODE_CONNECTIVITY;
+    }
+
+    /** an access point came up, or a phone asked without one: with both there, the phone is connected shortly */
+    private void lookAgain() {
+        handler.removeMessages(AGAIN);
+        if (handoff || bootAsk) early = null; // an access point this starts: handoff() asks the phone
+        if (early != null && projection((WifiManager) app.getSystemService(Context.WIFI_SERVICE)))
+            handler.sendMessageDelayed(handler.obtainMessage(AGAIN, HANDOFF_TRIES, 0, null), HANDOFF_MS);
+    }
+
+    /** connects the phone whose request was dropped, unless it is gone, asked again or a session is on or on its way */
+    private void again(int left) {
+        try {
+            String a = early;
+            if (a == null || !projection((WifiManager) app.getSystemService(Context.WIFI_SERVICE))) return;
+            if (!hasAddress(WLAN)) {
+                if (left > 1) handler.sendMessageDelayed(handler.obtainMessage(AGAIN, left - 1, 0, null), HANDOFF_MS);
+                else Log.i(TAG, WLAN + " has no address: the phone that asked too early is left alone");
+                return;
+            }
+            WirelessPhoneProjectionService s = (WirelessPhoneProjectionService) service;
+            com.daudio.app.phoneprojection.c.b bt = com.daudio.app.phoneprojection.c.b.gu();
+            WLDeviceInfo i = com.daudio.app.phoneprojection.wireless.a.f.a(s, a, null, com.daudio.app.phoneprojection.d.ea());
+            // not one whose first connection the owner has yet to accept: the car asks the owner, access point or not
+            boolean wants = bt != null && bt.r(a) && i != null && i.getWLDType() == ANDROID_AUTO
+                    && i.getWLTransferType() == WIRELESS_TRANSFER && i.getWLDInitPopup();
+            if (!a.equals(early)) return;
+            early = null;
+            if (!wants || busy(s)) {
+                Log.i(TAG, "the phone that asked before the access point was up is left alone");
+                return;
+            }
+            Log.i(TAG, "the phone asked before the access point was up: connecting it");
+            WirelessPhoneProjectionService.a(s, i, 1);
+        } catch (Throwable t) {
+            Log.e(TAG, "phone not connected: " + t);
+        }
+    }
+
     /** the phone whose projection Bluetooth channel is up (it asked for projection already), else one connected */
     static BluetoothDevice phone() {
         BluetoothAdapter a = BluetoothAdapter.getDefaultAdapter();
@@ -334,7 +423,7 @@ public final class NemWifiAp extends BroadcastReceiver implements Runnable, Hand
     }
 
     /** the interface has the IPv4 address the car's start request carries (GalReceiver's host lookup) */
-    static boolean hasAddress(String name) {
+    boolean hasAddress(String name) {
         try {
             NetworkInterface n = NetworkInterface.getByName(name);
             if (n == null) return false;

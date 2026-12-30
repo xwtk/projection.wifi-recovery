@@ -11,6 +11,7 @@ public class Handler {
 
     static final class Due {
         long at;
+        Message m;
         Runnable run;
         Handler by;
     }
@@ -34,6 +35,21 @@ public class Handler {
     public final void removeCallbacks(Runnable r) {
         for (int i = due.size(); i-- > 0; )
             if (due.get(i).run == r && due.get(i).by == this) due.remove(i);
+    }
+
+    public final boolean sendMessageDelayed(final Message m, long ms) {
+        postDelayed(new Runnable() {
+            public void run() {
+                m.sendToTarget();
+            }
+        }, ms);
+        due.get(due.size() - 1).m = m;
+        return true;
+    }
+
+    public final void removeMessages(int what) {
+        for (int i = due.size(); i-- > 0; )
+            if (due.get(i).m != null && due.get(i).m.what == what && due.get(i).by == this) due.remove(i);
     }
 
     public final Message obtainMessage(int what, int arg1, int arg2, Object obj) {

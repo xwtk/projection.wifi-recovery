@@ -6,4 +6,8 @@ public class d {
     public static boolean dV() {
         return on;
     }
+
+    public static int ea() {
+        return 0;
+    }
 }

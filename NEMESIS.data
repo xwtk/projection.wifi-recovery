@@ -4,10 +4,10 @@ id=projection.wifi-recovery
 name=Phone Projection after Wi-Fi Use
 favicon=files/icon.png
 type=application
-package-version=1.0.2
+package-version=1.0.3
 short-desc="Projection hotspot whenever Wi-Fi is off, and after a restart."
-detailed-desc="Wi-Fi off means the hotspot wireless CarPlay and Android Auto use, with the phone on Bluetooth joining it: when you turn Wi-Fi off, and when you leave the Wi-Fi settings, which turn it off. After a restart Wi-Fi is off."
-changelog="Hotspot whenever Wi-Fi is off, and after every restart"
+detailed-desc="Wi-Fi off means the hotspot wireless CarPlay and Android Auto use, and the phone on Bluetooth joins it, even after you leave the Wi-Fi settings. After a restart Wi-Fi is off, and an Android Auto phone ready before the hotspot connects when it is up."
+changelog="Android Auto connects when the phone is ready before the hotspot"
 os=any
 models=any
 depends=usb-handler@>=1.17.2,projection.carplay-aa@>=1.0.0
@@ -31,6 +31,9 @@ depends=usb-handler@>=1.17.2,projection.carplay-aa@>=1.0.0
 ; unless a projection is on already. The stock onWiFiConnectivityAP, which the "Hotspot, continue" reconnect goes
 ; through, clears the phone it would connect before it reads it. Ports on projection.carplay-aa's PhoneProjection,
 ; which leaves both methods stock.
+; An access point the firmware or wireless.projection starts can come up after an Android Auto phone asked for it, and the
+; stock service drops that request (xwtk/hmg_nemesis#391). Once it is up, a phone that asked before is connected with the
+; service's own automatic connect, unless a session is on or on its way (nemConnecting: its connection time limit runs).
 ; Contributed on feature/epp-ewf (as wireless.projection 2.0.5).
 [patch.1]
 target=/system/app/PhoneProjection.odex
