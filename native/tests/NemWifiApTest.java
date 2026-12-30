@@ -4,6 +4,8 @@ import android.app.ActivityManager;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
 import android.net.wifi.WifiManager;
 import android.os.Handler;
 import android.os.SystemClock;
@@ -91,6 +93,10 @@ public final class NemWifiApTest {
         wm.ap(true, mode);
         Handler.until(60000);
         return connects();
+    }
+
+    static void heard(int state) {
+        NemWifiAp.self.onReceive(new Context(), new Intent("android.net.wifi.WIFI_AP_STATE_CHANGED", state));
     }
 
     static int connects() {
@@ -274,6 +280,18 @@ public final class NemWifiApTest {
         ready(1);
         wm.ap(true, 2);
         Handler.until(32000);
+        d.meanwhile = new Runnable() {
+            public void run() {
+                ready(0);
+            }
+        };
+        Handler.until(60000);
+        check("the phone is no longer ready, said just before it is connected: left alone", connects() == 0);
+
+        drive();
+        ready(1);
+        wm.ap(true, 2);
+        Handler.until(32000);
         b.spp = false;
         Handler.until(60000);
         check("the phone's Bluetooth channel is gone: left alone", connects() == 0);
@@ -337,6 +355,24 @@ public final class NemWifiApTest {
         Handler.until(38300);
         check("a restore under way is still done", wm.calls.contains("ap true"));
 
+        drive(); // the same, and the news of this one's hotspot waits behind the retry due for the other
+        wm.setWifiEnabled(true);
+        Handler.until(35000);
+        ready(1);
+        wm.setWifiEnabled(false);
+        Handler.until(36100);
+        wm.mode = 2;
+        heard(wm.ap = 13);
+        Handler.until(36500);
+        heard(wm.ap = 11);
+        Handler.until(37600);
+        wm.receiver = null;
+        wm.ap = 13;
+        Handler.until(38200);
+        heard(13);
+        Handler.until(60000);
+        check("another hotspot, gone again, then this one's: asked once", wm.calls.contains("ap true") && connects() == 1);
+
         drive();
         wm.setWifiEnabled(true);
         Handler.until(35000);
@@ -345,6 +381,12 @@ public final class NemWifiApTest {
         Handler.until(60000);
         check("a hotspot this starts, with a phone that asked: asked once, as before", projection()
                 && WirelessPhoneProjectionService.asked == 1 && WirelessPhoneProjectionService.connected == 0);
+        wm.ap(false, 0);
+        Handler.until(65000);
+        WirelessPhoneProjectionService.connecting = false;
+        wm.ap(true, 2);
+        Handler.until(90000);
+        check("and not at a later hotspot", connects() == 1);
 
         drive();
         addressAt = 40550;
@@ -362,9 +404,14 @@ public final class NemWifiApTest {
         wm.ap(false, 0);
         Handler.until(65000);
         WirelessPhoneProjectionService.connecting = false;
-        ready(1);
         wm.ap(true, 2);
         Handler.until(90000);
+        check("and not at a later hotspot either", connects() == 1);
+        wm.ap(false, 0);
+        Handler.until(95000);
+        ready(1);
+        wm.ap(true, 2);
+        Handler.until(120000);
         check("it goes off, the phone asks, and one this did not start comes up: connected", connects() == 2);
         b.spp = false;
 

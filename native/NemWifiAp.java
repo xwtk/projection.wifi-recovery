@@ -390,6 +390,7 @@ public class NemWifiAp extends BroadcastReceiver implements Runnable, Handler.Ca
     private void again(int left) {
         try {
             String a = early;
+            if (handoff || bootAsk || joining) return; // an access point this starts, the news of it perhaps still to come
             if (a == null || !projection((WifiManager) app.getSystemService(Context.WIFI_SERVICE))) return;
             if (!hasAddress(WLAN)) {
                 if (left > 1) handler.sendMessageDelayed(handler.obtainMessage(AGAIN, left - 1, 0, null), HANDOFF_MS);
@@ -406,9 +407,10 @@ public class NemWifiAp extends BroadcastReceiver implements Runnable, Handler.Ca
             // not one whose first connection the owner has yet to accept: the car asks the owner, access point or not
             boolean wants = st != null && st.jP() == 1 && bt != null && bt.r(a) && i != null && i.getWLDType() == ANDROID_AUTO
                     && i.getWLTransferType() == WIRELESS_TRANSFER && i.getWLDInitPopup();
-            if (!a.equals(early)) return;
+            boolean free = !busy(s);
+            if (!a.equals(early)) return; // it asked again meanwhile, or is no longer ready
             early = null;
-            if (!wants || busy(s)) {
+            if (!wants || !free) {
                 Log.i(TAG, "the phone that asked before the access point was up is left alone");
                 return;
             }
