@@ -140,6 +140,8 @@ public class NemWifiAp extends BroadcastReceiver implements Runnable, Handler.Ca
     private int next;
     /** HANDOFF: looks for wlan0's address left */
     private int tries;
+    /** the access point that is up is one this started: handoff() asks the phone, not again() */
+    private boolean joining;
 
     public static void arm(Context c) {
         synchronized (NemWifiAp.class) {
@@ -193,6 +195,7 @@ public class NemWifiAp extends BroadcastReceiver implements Runnable, Handler.Ca
                 } else {
                     if (st == AP_ENABLING) return;
                     handoff = false; // down, or failed to start
+                    joining = false;
                     if (next == HANDOFF) handler.removeCallbacks(this); // no phone to ask on it any more
                     if ((st != AP_DISABLING && st != AP_DISABLED) || !projectionUp) return;
                     projectionUp = false;
@@ -239,6 +242,7 @@ public class NemWifiAp extends BroadcastReceiver implements Runnable, Handler.Ca
     void later(Context c, int then) {
         ctx = c;
         next = then;
+        joining = then == HANDOFF;
         tries = HANDOFF_TRIES;
         handler.removeCallbacks(this);
         handler.postDelayed(this, then == HANDOFF ? HANDOFF_MS : then == SETTINGS ? POLL_MS : DELAY_MS);
@@ -377,7 +381,7 @@ public class NemWifiAp extends BroadcastReceiver implements Runnable, Handler.Ca
     /** an access point came up, or a phone asked without one: with both there, the phone is connected shortly */
     private void lookAgain() {
         handler.removeMessages(AGAIN);
-        if (handoff || bootAsk) early = null; // an access point this starts: handoff() asks the phone
+        if (handoff || bootAsk || joining) early = null; // an access point this starts: handoff() asks the phone
         if (early != null && projection((WifiManager) app.getSystemService(Context.WIFI_SERVICE)))
             handler.sendMessageDelayed(handler.obtainMessage(AGAIN, HANDOFF_TRIES, 0, null), HANDOFF_MS);
     }

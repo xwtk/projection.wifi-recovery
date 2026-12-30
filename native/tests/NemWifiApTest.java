@@ -345,6 +345,27 @@ public final class NemWifiApTest {
         Handler.until(60000);
         check("a hotspot this starts, with a phone that asked: asked once, as before", projection()
                 && WirelessPhoneProjectionService.asked == 1 && WirelessPhoneProjectionService.connected == 0);
+
+        drive();
+        addressAt = 40550;
+        wm.setWifiEnabled(true);
+        Handler.until(35000);
+        wm.setWifiEnabled(false);
+        Handler.until(38000); // on its way
+        service.ready(f.known, 1, new Runnable() {
+            public void run() {
+                Handler.until(38600); // up, and heard, while the service handles the request
+            }
+        });
+        Handler.until(60000);
+        check("that hotspot comes up while the service handles the request, its address late: asked once", connects() == 1);
+        wm.ap(false, 0);
+        Handler.until(65000);
+        WirelessPhoneProjectionService.connecting = false;
+        ready(1);
+        wm.ap(true, 2);
+        Handler.until(90000);
+        check("it goes off, the phone asks, and one this did not start comes up: connected", connects() == 2);
         b.spp = false;
 
         boot(1, 400000); // PhoneProjection started again during a drive on Wi-Fi
