@@ -65,7 +65,8 @@ public final class NemWifiApTest {
         boot(0, 30000);
         WirelessPhoneProjectionService.session = new WPPDeviceStatusInfo();
         WirelessPhoneProjectionService.connected = WirelessPhoneProjectionService.asked = 0;
-        WirelessPhoneProjectionService.connecting = WirelessPhoneProjectionService.declines = d.on = false;
+        WirelessPhoneProjectionService.connecting = WirelessPhoneProjectionService.declines = WirelessPhoneProjectionService.adding = d.on = false;
+        WirelessPhoneProjectionService.phone = null;
         f.known = new WLDeviceInfo();
         b.spp = true;
         arm();
@@ -189,6 +190,12 @@ public final class NemWifiApTest {
         drive();
         addressAt = Long.MAX_VALUE;
         check("wlan0 never gets one: left alone", connects(2) == 0);
+        wm.ap(false, 0);
+        Handler.until(65000);
+        addressAt = 0;
+        wm.ap(true, 2);
+        Handler.until(90000);
+        check("nor at a later hotspot", connects() == 0);
 
         drive();
         wm.ap(true, 2);
@@ -222,6 +229,32 @@ public final class NemWifiApTest {
         ready(1);
         Handler.until(60000);
         check("the car turns the phone down with the hotspot up: not tried again", connects() == 1);
+
+        drive();
+        ready(1);
+        wm.ap(true, 2);
+        Handler.until(32000);
+        ready(1);
+        WirelessPhoneProjectionService.connecting = false;
+        Handler.until(60000);
+        check("and that one is over at once: not connected again", connects() == 1);
+
+        drive();
+        WirelessPhoneProjectionService.adding = true;
+        ready(1);
+        wm.ap(true, 2);
+        Handler.until(32000);
+        ready(1);
+        Handler.until(60000);
+        check("the phone asks again and the car ignores that: still connected once", connects() == 1);
+
+        drive();
+        ready(1);
+        wm.ap(true, 2);
+        Handler.until(32000);
+        WirelessPhoneProjectionService.phone = null;
+        Handler.until(60000);
+        check("another driver's profile meanwhile: left alone", connects() == 0);
 
         drive();
         ready(0);

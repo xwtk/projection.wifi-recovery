@@ -19,6 +19,8 @@ import android.provider.Settings;
 import android.util.Log;
 import android.view.ExtendedWindowManager;
 
+import com.daudio.app.phoneprojection.wireless.info.WPPDeviceStatusInfo;
+
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
@@ -336,12 +338,14 @@ public class NemWifiAp extends BroadcastReceiver implements Runnable, Handler.Ca
         }
     }
 
-    /** IWLDeviceListener's ready event, before the service handles it (its binder thread): is there no access point? */
+    /** IWLDeviceListener's ready event, before the service handles it (its binder thread): is there no access point, or
+     *  was there none for this phone's last one? */
     public static boolean asking(WLDeviceInfo i) {
         try {
             if (i == null || self == null) return false;
-            if (i.getWLDevBtAddr() != null && i.getWLDevBtAddr().equals(early)) early = null;
-            return !((WifiManager) app.getSystemService(Context.WIFI_SERVICE)).isWifiApEnabled();
+            boolean again = i.getWLDevBtAddr() != null && i.getWLDevBtAddr().equals(early);
+            if (again) early = null; // unless the service ignores this one, as it may a phone that is ready already
+            return again || !((WifiManager) app.getSystemService(Context.WIFI_SERVICE)).isWifiApEnabled();
         } catch (Throwable t) {
             Log.e(TAG, "asking: " + t);
             return false;
@@ -349,9 +353,9 @@ public class NemWifiAp extends BroadcastReceiver implements Runnable, Handler.Ca
     }
 
     /** the same event, after: with no access point before and no session, the service has dropped a phone that is ready */
-    public static void asked(WLDeviceInfo i, int ready, boolean noAp) {
+    public static void asked(WLDeviceInfo i, int ready, boolean lost) {
         try {
-            if (!noAp || ready != 1 || !(service instanceof WirelessPhoneProjectionService)
+            if (!lost || ready != 1 || !(service instanceof WirelessPhoneProjectionService)
                     || busy((WirelessPhoneProjectionService) service)) return;
             early = i.getWLDevBtAddr();
             self.handler.obtainMessage(ASKED, 0, 0, null).sendToTarget();
@@ -385,14 +389,18 @@ public class NemWifiAp extends BroadcastReceiver implements Runnable, Handler.Ca
             if (a == null || !projection((WifiManager) app.getSystemService(Context.WIFI_SERVICE))) return;
             if (!hasAddress(WLAN)) {
                 if (left > 1) handler.sendMessageDelayed(handler.obtainMessage(AGAIN, left - 1, 0, null), HANDOFF_MS);
-                else Log.i(TAG, WLAN + " has no address: the phone that asked too early is left alone");
+                else {
+                    early = null;
+                    Log.i(TAG, WLAN + " has no address: the phone that asked too early is left alone");
+                }
                 return;
             }
             WirelessPhoneProjectionService s = (WirelessPhoneProjectionService) service;
             com.daudio.app.phoneprojection.c.b bt = com.daudio.app.phoneprojection.c.b.gu();
             WLDeviceInfo i = com.daudio.app.phoneprojection.wireless.a.f.a(s, a, null, com.daudio.app.phoneprojection.d.ea());
+            WPPDeviceStatusInfo st = s.j(a, null); // gone after a driver profile switch
             // not one whose first connection the owner has yet to accept: the car asks the owner, access point or not
-            boolean wants = bt != null && bt.r(a) && i != null && i.getWLDType() == ANDROID_AUTO
+            boolean wants = st != null && st.jP() == 1 && bt != null && bt.r(a) && i != null && i.getWLDType() == ANDROID_AUTO
                     && i.getWLTransferType() == WIRELESS_TRANSFER && i.getWLDInitPopup();
             if (!a.equals(early)) return;
             early = null;

@@ -13,10 +13,18 @@ public class WirelessPhoneProjectionService extends Context {
     static boolean connecting;
     /** it turns the phone down: auto-connect off, or Android Auto ended on the car */
     static boolean declines;
+    /** the service's record of the phone, which a driver profile switch deletes */
+    static WPPDeviceStatusInfo phone;
+    /** the car asked the phone for its Bluetooth channel: a ready event of one that is ready already is ignored */
+    static boolean adding;
 
     public void f(String address, String none) {
         asked++;
         connecting = true;
+    }
+
+    public final WPPDeviceStatusInfo j(String address, String serial) {
+        return address.equals("phone") ? phone : null;
     }
 
     static WPPDeviceStatusInfo e(WirelessPhoneProjectionService s) {
@@ -39,7 +47,10 @@ public class WirelessPhoneProjectionService extends Context {
     void ready(WLDeviceInfo i, int ready, Runnable apUp) {
         boolean noAp = NemWifiAp.asking(i);
         boolean up = WifiManager.it.ap == 13 && WifiManager.it.mode == 2;
-        if (ready == 1 && up && !d.on && session.device < 2 && i.getWLDType() == 2) a(this, i, 1);
+        boolean news = !adding || phone == null || phone.ready != 1;
+        if (phone == null) phone = new WPPDeviceStatusInfo();
+        phone.ready = ready;
+        if (ready == 1 && news && up && !d.on && session.device < 2 && i.getWLDType() == 2) a(this, i, 1);
         if (apUp != null) apUp.run();
         NemWifiAp.asked(i, ready, noAp);
     }
